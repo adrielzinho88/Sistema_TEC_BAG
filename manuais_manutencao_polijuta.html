@@ -1,0 +1,582 @@
+{% extends "base.html" %}
+
+{% block title %}Manuais de Manutenção — Polijuta{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#"><i class="fas fa-tools"></i> Manutenção Polijuta</a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-file-pdf"></i>
+    <span>Manuais</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<style>
+/* ── Largura da página ─────────────────────────────────────────────────── */
+.manuais-page { max-width:1100px; margin:0 auto; }
+
+/* ── Abas ──────────────────────────────────────────────────────────────── */
+.manuais-tabs { display:flex; gap:.25rem; border-bottom:2px solid var(--border-color); margin-bottom:1.5rem; }
+
+/* ── Correções de botões globais nesta página ──────────────────────────── */
+/* btn-success tem float:right global — anulamos aqui */
+.manuais-page .btn-success { float:none; }
+.manual-card-acoes .btn-success { float:none; }
+.modal-qr-acoes .btn-success { float:none; }
+
+/* Botões pequenos dos thumbnails — sem quebra de min-height do tablet */
+.pagina-controles .btn-sm {
+    padding: 3px 8px;
+    min-height: unset;
+    min-width: unset;
+    font-size: 11px;
+}
+
+.btn-sm {
+    width: 120px;
+    height: 45px;
+    padding: 6px 12px;
+    font-size: 12px
+}
+
+/* Modo switcher */
+.modo-switcher { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.btn-modo { border-bottom:3px solid transparent !important; border-radius:var(--border-radius) var(--border-radius) 0 0 !important; transition:border-color .2s, background .2s; }
+.btn-modo.ativo {
+    border-bottom:3px solid var(--primary-color) !important;
+    background: var(--bg-primary) !important;
+    color: var(--primary-color) !important;
+}
+
+/* ── Painel câmera ─────────────────────────────────────────────────────── */
+.camera-toolbar { 
+    display:flex; 
+    align-items:center; 
+    gap:12px; 
+    margin-bottom:14px; 
+    max-width:200px;
+}
+
+.camera-contador { 
+    font-size:13px; 
+    color:var(--text-muted); 
+    font-weight:500; 
+}
+
+/* ── Thumbnails das páginas ────────────────────────────────────────────── */
+.paginas-grid { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:10px; }
+.pagina-item { position:relative; width:110px; text-align:center; }
+.pagina-badge {
+    position:absolute; top:5px; left:5px;
+    background:var(--primary-color); color:#fff;
+    font-size:11px; font-weight:700; border-radius:4px;
+    padding:2px 7px; z-index:1; line-height:1.5;
+}
+.pagina-thumb {
+    width:110px; height:145px; object-fit:cover;
+    border-radius:6px; border:2px solid var(--border-color);
+    display:block; transition:border-color .2s;
+}
+.pagina-thumb:hover { border-color:var(--primary-light); }
+.pagina-controles { display:flex; justify-content:center; gap:4px; margin-top:6px; }
+.aviso-camera {
+    color:var(--text-muted); font-size:13px; margin-top:6px;
+    display:flex; align-items:center; gap:6px;
+    padding:8px 12px; background:var(--bg-secondary);
+    border-radius:var(--border-radius-sm);
+    border:1px solid var(--border-color);
+}
+
+/* ── Cards da lista ────────────────────────────────────────────────────── */
+.manual-card {
+    display:flex; align-items:center; gap:18px;
+    padding:16px 18px; border:1px solid var(--border-color);
+    border-radius:var(--border-radius); margin-bottom:10px;
+    background:var(--bg-primary); cursor:pointer;
+    transition:box-shadow .2s, border-color .2s;
+}
+.manual-card:hover { box-shadow:var(--shadow-md); border-color:var(--primary-light); }
+.manual-card-qr {
+    width:105px; height:105px; object-fit:contain;
+    border:1px solid var(--border-color); border-radius:var(--border-radius-sm);
+    flex-shrink:0; background:var(--bg-secondary); padding:0px;
+}
+.manual-card-info { flex:1; min-width:0; }
+.manual-card-nome { font-weight:600; color:var(--text-primary); font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.manual-card-desc { color:var(--text-secondary); font-size:13px; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.manual-card-meta { color:var(--text-muted); font-size:12px; margin-top:5px; }
+.manual-card-acoes { display:flex; flex-direction:column; gap:6px; flex-shrink:0; }
+/* btn-success dentro do card — anula float:right */
+.manual-card-acoes .btn-success { float:none; }
+
+/* ── Lista vazia ───────────────────────────────────────────────────────── */
+.lista-vazia { text-align:center; padding:56px 16px; color:var(--text-muted); }
+.lista-vazia i { font-size:52px; margin-bottom:14px; display:block; opacity:.35; }
+
+/* ── Cabeçalho da lista com busca ──────────────────────────────────────── */
+.lista-header { display:flex; gap:8px; align-items:center; }
+
+/* ── Modal QR ──────────────────────────────────────────────────────────── */
+.modal-qr-img { max-width:300px; width:100%; border:1px solid var(--border-color); border-radius:var(--border-radius); }
+.modal-qr-arquivo { font-size:13px; color:var(--text-muted); margin-top:10px; }
+.modal-qr-acoes { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
+/* btn-success no modal — anula float:right */
+.modal-qr-acoes .btn-success { float:none; }
+
+/* ── Responsivo ────────────────────────────────────────────────────────── */
+@media (max-width:640px) {
+    .manual-card { flex-wrap:wrap; }
+    .manual-card-acoes { flex-direction:row; width:100%; }
+    .lista-header { flex-wrap:wrap; }
+    .lista-header input { width:100% !important; }
+    .manuais-page { padding:0 4px; }
+}
+
+.card-body .btn-foto.btn-primary {
+    margin-bottom: 5px;
+    max-width: 130px;
+    height: 90px;
+    background: #007bff;
+    border: none;
+    font-size: 20px;
+    font-family: 'cursive';
+    font-style: inherit;
+    font-weight: 600;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.card-body .btn-foto.btn-primary i {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-size: 18px;
+    display: var(--fa-display, inline-block);
+}
+
+</style>
+
+<div class="container-fluid manuais-page">
+    <div class="page-header">
+        <h1><i class="fas fa-file-pdf"></i> Manuais de Manutenção</h1>
+        <p class="text-muted">Cadastro e geração de QR Code para manuais de manutenção</p>
+    </div>
+
+    <!-- Abas -->
+    <div class="manuais-tabs">
+        <button class="tab-btn active" data-tab="cadastro">
+            <i class="fas fa-plus-circle"></i> Cadastrar Manual
+        </button>
+        <button class="tab-btn" data-tab="lista">
+            <i class="fas fa-list"></i> Manuais Cadastrados
+        </button>
+    </div>
+
+    <!-- ABA: Cadastro -->
+    <div id="tab-cadastro" class="tab-pane">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-upload"></i> Novo Manual</h3>
+            </div>
+            <div class="card-body">
+                <form id="form-cadastro" enctype="multipart/form-data">
+                    <div class="form-row-man">
+                        <div class="form-group" style="flex:2; width:100%;">
+                            <label for="nome">Nome do Manual <span style="color:var(--error-color)">*</span></label>
+                            <input type="text" id="nome" class="form-control" style="width:350px;"
+                                   placeholder="Ex: Manual Tear RX" required />
+                        </div>
+                        <div class="form-group" style="flex:2; width:100%;">
+                            <label for="descricao">Descrição</label>
+                            <input type="text" id="descricao" class="form-control" style="width:350px;"
+                                   placeholder="Ex: Diagrama Elétrico do Fabricante" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Arquivo do Manual <span style="color:var(--error-color)">*</span></label>
+
+                        <!-- Modos de entrada -->
+                        <div class="modo-switcher">
+                            <button type="button" class="btn btn-secondary btn-modo ativo" id="btn-modo-arquivo"
+                                    onclick="setModo('arquivo')">
+                                <i class="fas fa-folder-open"></i> Selecionar arquivo
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-modo" id="btn-modo-camera"
+                                    onclick="setModo('camera')">
+                                <i class="fas fa-camera"></i> Fotografar páginas
+                            </button>
+                        </div>
+
+                        <!-- Modo: arquivo -->
+                        <div id="painel-arquivo">
+                            <input type="file" id="arquivo" class="form-control"
+                                   accept=".pdf,.png,.jpg,.jpeg,.gif,.bmp,.tiff,.webp" />
+                            <small class="text-muted">PDF ou imagem do manual.</small>
+                        </div>
+
+                        <!-- Modo: câmera multi-página -->
+                        <div id="painel-camera" style="display:none;">
+                            <input type="file" id="input-camera" accept="image/*" capture="environment"
+                                   style="display:none;" />
+
+                            <div class="camera-toolbar">
+                                <button type="button" class="btn-foto btn-primary" onclick="adicionarPagina()">
+                                    <i class="fas fa-camera"></i> Fotografar próxima página
+                                </button>
+                                <span id="contador-paginas" class="camera-contador"></span>
+                            </div>
+
+                            <div id="lista-paginas" class="paginas-grid"></div>
+
+                            <p class="aviso-camera">
+                                <i class="fas fa-info-circle"></i>
+                                Fotografe as páginas em ordem — da primeira à última. Use as setas para reordenar.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div id="resultado-cadastro" class="alert" style="display:none;"></div>
+                    <button type="submit" class="btn btn-primary" id="btn-enviar" style="margin-top:1.25rem;">
+                        <i class="fas fa-qrcode"></i> Gerar QR Code
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA: Lista -->
+    <div id="tab-lista" class="tab-pane" style="display:none;">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-list"></i> Manuais Cadastrados</h3>
+                <div class="lista-header">
+                    <input type="text" id="busca" class="form-control-man""
+                           placeholder="Buscar por nome..." />
+                    <button class="btn btn-secondary" onclick="carregarManuais()">
+                        <i class="fas fa-sync-alt"></i> Atualizar
+                    </button>
+                </div>
+            </div>
+            <div class="card-body" style="padding:12px;">
+                <div id="lista-manuais"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal QR Code -->
+<div id="modal-qr" class="modal" style="display:none;">
+    <div class="modal-content" style="max-width:420px;text-align:center;">
+        <div class="modal-header">
+            <h3 id="modal-nome" class="modal-title" style="font-size:16px;"></h3>
+            <button class="close-btn" onclick="fecharModalQr()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <img id="modal-qr-img" src="" alt="QR Code" class="modal-qr-img" />
+            <p id="modal-card-nome" class="modal-qr-arquivo"></p>
+            <div class="modal-qr-acoes">
+                <a id="modal-abrir" href="#" target="_blank" class="btn btn-success">
+                    <i class="fas fa-external-link-alt"></i> Abrir Manual
+                </a>
+                <a id="modal-download-qr" href="#" class="btn btn-secondary">
+                    <i class="fas fa-download"></i> Baixar QR PNG
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// ── Abas ──────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.style.display = 'none');
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).style.display = '';
+        if (btn.dataset.tab === 'lista') carregarManuais();
+    });
+});
+
+// ── Modo de entrada (arquivo / câmera) ────────────────────────────────────
+function setModo(modo) {
+    document.getElementById('btn-modo-arquivo').classList.toggle('ativo', modo === 'arquivo');
+    document.getElementById('btn-modo-camera').classList.toggle('ativo', modo === 'camera');
+    document.getElementById('painel-arquivo').style.display = modo === 'arquivo' ? '' : 'none';
+    document.getElementById('painel-camera').style.display  = modo === 'camera'  ? '' : 'none';
+    if (modo === 'arquivo') limparPaginas();
+    if (modo === 'camera')  document.getElementById('arquivo').value = '';
+}
+
+// ── Multi-página ──────────────────────────────────────────────────────────
+// Cada item: { dataUrl, file }
+let paginas = [];
+
+function adicionarPagina() {
+    document.getElementById('input-camera').click();
+}
+
+document.getElementById('input-camera').addEventListener('change', function() {
+    const file = this.files[0];
+    if (!file) return;
+    this.value = ''; // permite fotografar a mesma página novamente se necessário
+
+    const reader = new FileReader();
+    reader.onload = e => {
+        paginas.push({ dataUrl: e.target.result, file });
+        renderizarPaginas();
+    };
+    reader.readAsDataURL(file);
+});
+
+function moverPagina(idx, direcao) {
+    const novoIdx = idx + direcao;
+    if (novoIdx < 0 || novoIdx >= paginas.length) return;
+    [paginas[idx], paginas[novoIdx]] = [paginas[novoIdx], paginas[idx]];
+    renderizarPaginas();
+}
+
+function removerPagina(idx) {
+    paginas.splice(idx, 1);
+    renderizarPaginas();
+}
+
+function limparPaginas() {
+    paginas = [];
+    renderizarPaginas();
+}
+
+function renderizarPaginas() {
+    const lista = document.getElementById('lista-paginas');
+    const contador = document.getElementById('contador-paginas');
+    contador.textContent = paginas.length ? `${paginas.length} página(s)` : '';
+
+    if (!paginas.length) {
+        lista.innerHTML = '';
+        return;
+    }
+
+    lista.innerHTML = paginas.map((p, i) => `
+        <div class="pagina-item">
+            <span class="pagina-badge">${i + 1}</span>
+            <img src="${p.dataUrl}" class="pagina-thumb" />
+            <div class="pagina-controles">
+                <button type="button" class="btn btn-sm btn-secondary"
+                        onclick="moverPagina(${i},-1)" ${i === 0 ? 'disabled' : ''}
+                        title="Mover para cima">
+                    <i class="fas fa-arrow-up"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary"
+                        onclick="moverPagina(${i},1)" ${i === paginas.length-1 ? 'disabled' : ''}
+                        title="Mover para baixo">
+                    <i class="fas fa-arrow-down"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-danger"
+                        onclick="removerPagina(${i})"
+                        title="Remover página">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+async function gerarPdfDasPaginas() {
+    const { jsPDF } = window.jspdf;
+
+    // Carrega primeira imagem para pegar dimensões base
+    const carregarImg = (dataUrl) => new Promise((res, rej) => {
+        const img = new Image();
+        img.onload = () => res(img);
+        img.onerror = rej;
+        img.src = dataUrl;
+    });
+
+    const firstImg = await carregarImg(paginas[0].dataUrl);
+    const w = firstImg.naturalWidth;
+    const h = firstImg.naturalHeight;
+    const orientacao = w > h ? 'l' : 'p';
+
+    const pdf = new jsPDF({ orientation: orientacao, unit: 'px', format: [w, h] });
+
+    for (let i = 0; i < paginas.length; i++) {
+        const img = await carregarImg(paginas[i].dataUrl);
+        const iw = img.naturalWidth, ih = img.naturalHeight;
+        if (i > 0) pdf.addPage([iw, ih], iw > ih ? 'l' : 'p');
+        pdf.addImage(img, 'JPEG', 0, 0, iw, ih);
+    }
+
+    const blob = pdf.output('blob');
+    return new File([blob], 'manual_fotografado.pdf', { type: 'application/pdf' });
+}
+
+// PÁGINA DE CADASTRO E GERAÇÃO DE QRCODE
+document.getElementById('form-cadastro').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = document.getElementById('btn-enviar');
+    const modoCameraAtivo = document.getElementById('painel-camera').style.display !== 'none';
+
+    let arquivo;
+    if (modoCameraAtivo) {
+        if (!paginas.length) {
+            mostrarResultado('Fotografe pelo menos uma página do documento.', 'danger');
+            return;
+        }
+        mostrarResultado('Gerando PDF com as páginas fotografadas...', 'info');
+        btn.disabled = true;
+        try {
+            arquivo = await gerarPdfDasPaginas();
+        } catch {
+            mostrarResultado('Erro ao gerar PDF das páginas.', 'danger');
+            btn.disabled = false;
+            return;
+        }
+    } else {
+        arquivo = document.getElementById('arquivo').files[0];
+        if (!arquivo) {
+            mostrarResultado('Selecione um arquivo.', 'danger');
+            return;
+        }
+        btn.disabled = true;
+    }
+
+    const form = new FormData();
+    form.append('nome', document.getElementById('nome').value.trim());
+    form.append('descricao', document.getElementById('descricao').value.trim());
+    form.append('arquivo', arquivo);
+
+    mostrarResultado('Enviando e gerando QR Code...', 'info');
+
+    try {
+        const r = await fetch('/api/manuais-polijuta', { method: 'POST', body: form });
+        const data = await r.json();
+        if (!r.ok || !data.success) throw new Error(data.error || 'Erro desconhecido.');
+        mostrarResultado(
+            `QR Code gerado com sucesso! <a href="/api/manuais-polijuta/${data.id}/download-qr" class="alert-link">Baixar QR PNG</a>`,
+            'success'
+        );
+        e.target.reset();
+        limparPaginas();
+    } catch (err) {
+        mostrarResultado(err.message, 'danger');
+    } finally {
+        btn.disabled = false;
+    }
+});
+
+function mostrarResultado(html, tipo) {
+    const el = document.getElementById('resultado-cadastro');
+    el.className = `alert alert-${tipo}`;
+    el.innerHTML = html;
+    el.style.display = 'block';
+}
+
+// Lista de manuais
+let todosOsManuais = [];
+
+async function carregarManuais() {
+    const container = document.getElementById('lista-manuais');
+    container.innerHTML = '<p style="color:var(--text-muted);padding:16px;">Carregando...</p>';
+    try {
+        const res = await fetch('/api/manuais-polijuta');
+        const data = await res.json();
+        todosOsManuais = data.data || [];
+        renderizarLista(todosOsManuais);
+    } catch {
+        container.innerHTML = '<p style="color:var(--error-color);padding:16px;">Erro ao carregar manuais.</p>';
+    }
+}
+
+function renderizarLista(manuais) {
+    const container = document.getElementById('lista-manuais');
+    if (!manuais.length) {
+        container.innerHTML = `
+            <div class="lista-vazia">
+                <i class="fas fa-file-pdf"></i>
+                Nenhum manual cadastrado.
+            </div>`;
+        return;
+    }
+    container.innerHTML = manuais.map(m => `
+        <div class="manual-card"
+             onclick="abrirModalQr('${m.id}', ${JSON.stringify(esc(m.nome))}, ${JSON.stringify(esc(m.arquivo_nome))})">
+            <img src="/api/manuais-polijuta/${m.id}/qr" alt="QR" class="manual-card-qr" />
+            <div class="manual-card-info">
+                <div class="manual-card-nome">${esc(m.nome)}</div>
+                ${m.descricao ? `<div class="manual-card-desc">${esc(m.descricao)}</div>` : ''}
+                <div class="manual-card-meta">
+                    <i class="fas fa-file"></i> ${esc(m.arquivo_nome)}
+                    &nbsp;&middot;&nbsp;
+                    <i class="fas fa-clock"></i> ${new Date(m.criado_em).toLocaleString('pt-BR')}
+                </div>
+            </div>
+            <div class="manual-card-acoes" onclick="event.stopPropagation()">
+                <a href="/api/manuais-polijuta/${m.id}/arquivo" target="_blank"
+                   class="btn btn-sm btn-success">
+                    <i class="fas fa-eye"></i> Abrir
+                </a>
+                <a href="/api/manuais-polijuta/${m.id}/download-qr"
+                   class="btn btn-sm btn-secondary">
+                    <i class="fas fa-qrcode"></i> QR
+                </a>
+                <button class="btn btn-sm btn-danger" onclick="excluirManual('${m.id}')">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+document.getElementById('busca').addEventListener('input', e => {
+    const termo = e.target.value.toLowerCase();
+    renderizarLista(todosOsManuais.filter(m =>
+        m.nome.toLowerCase().includes(termo) ||
+        (m.descricao || '').toLowerCase().includes(termo)
+    ));
+});
+
+async function excluirManual(id) {
+    if (!confirm('Excluir este manual permanentemente?')) return;
+    const res = await fetch(`/api/manuais-polijuta/${id}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (data.success) {
+        carregarManuais();
+    } else {
+        alert(data.error || 'Erro ao excluir.');
+    }
+}
+
+// Modal QR
+function abrirModalQr(id, nome, arquivoNome) {
+    document.getElementById('modal-nome').textContent = nome;
+    document.getElementById('modal-qr-img').src = `/api/manuais-polijuta/${id}/qr?t=${Date.now()}`;
+    document.getElementById('modal-arquivo-nome').textContent = arquivoNome;
+    document.getElementById('modal-abrir').href = `/api/manuais-polijuta/${id}/arquivo`;
+    document.getElementById('modal-download-qr').href = `/api/manuais-polijuta/${id}/download-qr`;
+    document.getElementById('modal-qr').style.display = 'flex';
+}
+
+function fecharModalQr() {
+    document.getElementById('modal-qr').style.display = 'none';
+}
+
+document.getElementById('modal-qr').addEventListener('click', function(e) {
+    if (e.target === this) fecharModalQr();
+});
+
+function esc(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+</script>
+{% endblock %}
