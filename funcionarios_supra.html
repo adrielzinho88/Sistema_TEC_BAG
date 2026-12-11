@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-cogs"></i>
+        Recursos Supra
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-user-tie"></i>
+    <span>Funcionários Supra</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-user-tie"></i> Funcionários Supra</h2>
+    <div class="header-actions">
+        <button class="btn btn-primary" onclick="openFuncionarioModal()">
+            <i class="fas fa-plus"></i>
+            Novo Funcionário
+        </button>
+    </div>
+</div>
+
+<div class="form-container">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-user-plus"></i>
+            Cadastrar Funcionário
+        </h3>
+    </div>
+    <form id="funcionario-form" class="form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="funcionario-nome-completo">Nome Completo</label>
+                <input type="text" id="funcionario-nome-completo" name="nome_completo">
+            </div>
+            <div class="form-group">
+                <label for="funcao-colaborador">Função</label>
+                <select id="funcao-colaborador" name="funcao">
+                    <option value="">Selecione a função do colaborador</option>
+                    <option value="Colaborador">Colaborador</option>
+                    <option value="Lider">Líder</option>
+                    <option value="Supervisor">Supervisor</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="turno-funcionario">Turno *</label>
+                <select id="turno-funcionario" name="turno" required>
+                    <option value="">Selecione o turno</option>
+                    <option value="Turno A">Turno A (05:00 - 13:20)</option>
+                    <option value="Turno B">Turno B (13:20 - 21:40)</option>
+                    <option value="Turno C">Turno C (21:40 - 05:00)</option>
+                    <option value="Comercial">Horário Comercial (08:00 - 17:48)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="funcionario-ativo">Status</label>
+                <select id="funcionario-ativo" name="ativo">
+                    <option value="true" selected>Ativo</option>
+                    <option value="false">Inativo</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                Salvar Funcionário
+            </button>
+            <button type="reset" class="btn btn-secondary">
+                <i class="fas fa-undo"></i>
+                Limpar
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-users"></i>
+            Lista de Funcionários
+        </h3>
+    </div>
+    <div class="card-content">
+        <div id="funcionarios-list" class="records-list">
+            <!-- Funcionários serão carregados aqui -->
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.APP_FUNCIONARIO_SETOR = 'SUPRA';
+</script>
+<script src="{{ url_for('static', filename='js/funcionarios.js') }}"></script>
+{% endblock %}
