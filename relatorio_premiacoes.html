@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Relatório de Premiações - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-chart-bar"></i>
+        Relatórios
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-money-bill-wave"></i>
+    <span>Premiações a Pagar</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-left">
+        <h2><i class="fas fa-money-bill-wave"></i> Relatório de Premiações</h2>
+        <div class="header-subtitle">
+            <span id="periodo-descricao">Carregando...</span>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button class="btn btn-success" onclick="exportarRelatorioPremiacao()">
+            <i class="fas fa-file-excel"></i>
+            Exportar Excel
+        </button>
+        <button class="btn btn-primary" onclick="imprimirRelatorio()">
+            <i class="fas fa-print"></i>
+            Imprimir
+        </button>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-filter"></i>
+            Filtros
+        </h3>
+    </div>
+    <div class="card-content">
+        <div class="filters-section">
+            <div class="filter-group">
+                <label for="periodo-premiacao">Período:</label>
+                <select id="periodo-premiacao" class="form-control">
+                    <option value="mes_atual" selected>Mês Atual</option>
+                    <option value="mes_passado">Mês Passado</option>
+                    <option value="semana_atual">Semana Atual</option>
+                    <option value="semana_passada">Semana Passada</option>
+                    <option value="ultimos_7">Últimos 7 dias</option>
+                    <option value="ultimos_15">Últimos 15 dias</option>
+                    <option value="ultimos_30">Últimos 30 dias</option>
+                    <option value="personalizado">Período Personalizado</option>
+                </select>
+            </div>
+            <div class="filter-group" id="filtro-data-inicio" style="display: none;">
+                <label for="data-inicio">Data Início:</label>
+                <input type="date" id="data-inicio" class="form-control">
+            </div>
+            <div class="filter-group" id="filtro-data-fim" style="display: none;">
+                <label for="data-fim">Data Fim:</label>
+                <input type="date" id="data-fim" class="form-control">
+            </div>
+            <div class="filter-group">
+                <label for="filtro-turno">Turno:</label>
+                <select id="filtro-turno" class="form-control">
+                    <option value="">Todos os turnos</option>
+                    <option value="Turno A">Turno A</option>
+                    <option value="Turno B">Turno B</option>
+                    <option value="Turno C">Turno C</option>
+                    <option value="Horário Comercial">Horário Comercial</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="filtro-tipo-tecido">Tipo de Tecido:</label>
+                <select id="filtro-tipo-tecido" class="form-control">
+                    <option value="">Todos</option>
+                    <!-- Opções serão carregadas dinamicamente do banco -->
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>&nbsp;</label>
+                <button class="btn btn-primary" onclick="aplicarFiltros()">
+                    <i class="fas fa-search"></i>
+                    Buscar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Resumo de Premiações -->
+<div class="premiacao-summary-cards">
+    <div class="summary-card">
+        <div class="summary-icon primary">
+            <i class="fas fa-users"></i>
+        </div>
+        <div class="summary-info">
+            <h3 id="total-colaboradores">-</h3>
+            <p>Total de Colaboradores</p>
+        </div>
+    </div>
+    
+    <div class="summary-card">
+        <div class="summary-icon success">
+            <i class="fas fa-user-check"></i>
+        </div>
+        <div class="summary-info">
+            <h3 id="colaboradores-premiados">-</h3>
+            <p>Colaboradores Premiados</p>
+        </div>
+    </div>
+    
+    <div class="summary-card highlight">
+        <div class="summary-icon warning">
+            <i class="fas fa-hand-holding-usd"></i>
+        </div>
+        <div class="summary-info">
+            <h3 id="total-pagar">R$ 0,00</h3>
+            <p>Total a Pagar</p>
+        </div>
+    </div>
+    
+    <div class="summary-card">
+        <div class="summary-icon info">
+            <i class="fas fa-calculator"></i>
+        </div>
+        <div class="summary-info">
+            <h3 id="media-premio">R$ 0,00</h3>
+            <p>Média por Colaborador</p>
+        </div>
+    </div>
+</div>
+
+<!-- Tabela de Premiações -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-list"></i>
+            Detalhamento por Colaborador
+        </h3>
+        <div class="card-actions"> 
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search-colaborador" placeholder="Buscar colaborador..." class="form-control">
+            </div>
+        </div>
+    </div> 
+    <div class="card-content">
+        <div id="loading-premiacao" class="loading-state" style="display: none;">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Carregando relatório de premiações...</p>
+        </div>
+        <div id="relatorio-premiacao-container">
+            <!-- Tabela será carregada aqui -->
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Detalhes -->
+<div id="modal-detalhes" class="modal">
+    <div class="modal-content modal-xl">
+        <div class="modal-header">
+            <h3><i class="fas fa-info-circle"></i> Detalhes da Premiação</h3>
+            <button class="btn btn-icon" onclick="fecharModalDetalhes()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body" id="modal-detalhes-body">
+            <!-- Conteúdo será carregado dinamicamente -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="fecharModalDetalhes()">Fechar</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>window.PAGE_SETOR = "{{ page_setor or '' }}";</script>
+<script src="{{ url_for('static', filename='js/relatorio-premiacoes.js') }}"></script>
+{% endblock %}
