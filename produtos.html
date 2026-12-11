@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-cogs"></i>
+        Recursos
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-box"></i>
+    <span>Produtos</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-box"></i> Produtos</h2>
+    <div class="header-actions">
+        <button class="btn btn-primary" onclick="openProdutoModal()">
+            <i class="fas fa-plus"></i>
+            Novo Produto
+        </button>
+    </div>
+</div>
+
+<div class="form-container">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-plus-circle"></i>
+            Cadastrar Produto
+        </h3>
+    </div>
+    <form id="produto-form" class="form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="produto-nome">Nome do Produto *</label>
+                <input type="text" id="produto-nome" name="nome" required>
+            </div>
+            <div class="form-group">
+                <label for="produto-codigo">Código</label>
+                <input type="text" id="produto-codigo" name="codigo">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="produto-tipo">Tipo de Produto</label>
+                <select id="produto-tipo" name="tipo">
+                    <option value="">Selecionar</option>
+                    <option value="tecido">Tecido</option>
+                    <option value="fio">Fio</option>
+                    <option value="acessorio">Acessório</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="produto-unidade">Unidade de Medida</label>
+                <select id="produto-unidade" name="unidade_medida">
+                    <option value="metros">Metros</option>
+                    <option value="kg">Quilogramas</option>
+                    <option value="unidades">Unidades</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="produto-descricao">Descrição</label>
+            <textarea id="produto-descricao" name="descricao" placeholder="Descrição do produto..."></textarea>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                Salvar Produto
+            </button>
+            <button type="reset" class="btn btn-secondary">
+                <i class="fas fa-undo"></i>
+                Limpar
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-list"></i>
+            Lista de Produtos
+        </h3>
+    </div>
+    <div class="card-content">
+        <div id="produtos-list" class="records-list">
+            <!-- Produtos serão carregados aqui -->
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/produtos.js') }}"></script>
+{% endblock %}
