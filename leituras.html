@@ -1,0 +1,1008 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-chart-line"></i>
+        Produção
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-tachometer-alt"></i>
+    <span>Leituras de Contador</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-tachometer-alt"></i> Leituras do Contador (Acumulativo por Máquina)</h2>
+    <div class="header-actions">
+        <button class="btn btn-secondary">
+            <i class="fas fa-download"></i>
+            Relatório
+        </button>
+    </div>
+</div>
+
+<div class="form-container modern-form-container">
+    <div class="card-header modern-card-header">
+        <h3 class="card-title">
+            <i class="fas fa-plus-circle"></i>
+            Registrar Leitura do Contador
+        </h3>
+        <p class="card-subtitle">
+            <i class="fas fa-info-circle"></i>
+            Preencha os dados da leitura do contador da máquina
+        </p>
+    </div>
+    <form id="leitura-contador-form" class="form modern-form">
+
+        <div class="form-row">
+            <div class="form-group modern-select-group">
+                <label for="leitura-turno">
+                    <i class="fas fa-clock"></i>
+                    Turno *
+                </label>
+                <select id="leitura-turno" name="turno" required>
+                    <option value="">Selecionar Turno</option>
+                    <option value="Turno A">Turno A (05:00 - 14:48)</option>
+                    <option value="Turno B">Turno B (14:48 - 00:15)</option>
+                    {% if page_setor == 'SUPRA' %}
+                    <option value="Comercial">Horário Comercial (08:00 - 17:48)</option>
+                    {% endif %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group modern-input-group">
+                <label for="data-leitura">
+                    <i class="fas fa-calendar-alt"></i>
+                    Data da Leitura *
+                </label>
+                <input type="date" id="data-leitura" name="data_leitura" required>
+            </div>
+            <div class="form-group modern-input-group">
+                <label for="hora-leitura">
+                    <i class="fas fa-clock"></i>
+                    Hora da Leitura
+                </label>
+                <input type="time" id="hora-leitura" name="hora_leitura">
+            </div>
+        </div>
+
+        <div class="leituras-tabela-wrapper">
+            <table class="leituras-tabela">
+                <thead>
+                    <tr>
+                        <th>Tear</th>
+                        <th>Operador</th>
+                        <th>Em Treinamento</th>
+                        <th>Urdumeiro</th>
+                        <th>Coringa</th>
+                        <th>Tipo de Tecido</th>
+                        <th>Leitura Anterior</th>
+                        <th>Leitura Atual</th>
+                        <th>Metros</th>
+                        <th>Gramatura</th>
+                        <th>Largura</th>
+                        <th>Kg</th>
+                        <th>Eficiência</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="leituras-tabela-body">
+                    <tr class="table-loading">
+                        <td colspan="14">Carregando teares...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                Salvar Leituras
+            </button>
+            <button type="reset" class="btn btn-secondary" id="limpar-leituras">
+                <i class="fas fa-undo"></i>
+                Limpar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Histórico de Leituras -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-history"></i>
+            Histórico de Leituras Recentes
+        </h3>
+    </div>
+    <div class="card-content">
+        <div id="historico-leituras" class="records-list">
+            <!-- Leituras serão carregadas aqui -->
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.PAGE_SETOR = "{{ page_setor or '' }}";</script>
+<script src="{{ url_for('static', filename='js/leituras.js') }}"></script>
+
+<style>
+/* Estilo moderno para o toggle de treinamento 
+ */
+.training-toggle-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.training-toggle-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    padding: 1rem 1.5rem;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: 2px solid #dee2e6;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    user-select: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    width: 100%;
+}
+
+.training-toggle-label-inline {
+    display: inline-flex;
+    gap: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    width: auto;
+}
+
+.training-toggle-label-inline:hover {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    transform: none;
+}
+
+.training-toggle-label:hover {
+    background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+    border-color: #667eea;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+    transform: translateY(-1px);
+}
+
+.training-checkbox {
+    display: none;
+}
+
+.training-toggle-switch {
+    position: relative;
+    width: 56px;
+    height: 28px;
+    background: #cbd5e0;
+    border-radius: 28px;
+    transition: all 0.3s ease;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    flex-shrink: 0;
+}
+
+.training-toggle-slider {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    background: white;
+    border-radius: 50%;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.training-checkbox:checked + .training-toggle-switch {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+}
+
+.training-checkbox:checked + .training-toggle-switch .training-toggle-slider {
+    transform: translateX(28px);
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+}
+
+.training-toggle-text {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #495057;
+    transition: color 0.3s ease;
+    flex: 1;
+}
+
+.training-toggle-text i {
+    font-size: 1.1rem;
+    color: #667eea;
+    transition: all 0.3s ease;
+}
+
+.training-checkbox:checked ~ .training-toggle-text {
+    color: #667eea;
+}
+
+.training-checkbox:checked ~ .training-toggle-text i {
+    transform: scale(1.15);
+    color: #764ba2;
+}
+
+/* Efeito de foco para acessibilidade */
+.training-toggle-label:focus-within {
+    outline: 2px solid #667eea;
+    outline-offset: 2px;
+}
+
+/* Animação de pulso quando ativo */
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 0 8px rgba(102, 126, 234, 0);
+    }
+}
+
+.training-checkbox:checked + .training-toggle-switch {
+    animation: pulse 2s infinite;
+}
+
+/* Responsividade para telas menores */
+@media (max-width: 768px) {
+    .training-toggle-label {
+        padding: 0.875rem 1.25rem;
+    }
+    
+    .training-toggle-text {
+        font-size: 0.9rem;
+    }
+    
+    .training-toggle-switch {
+        width: 50px;
+        height: 26px;
+    }
+    
+    .training-toggle-slider {
+        width: 20px;
+        height: 20px;
+    }
+    
+    .training-checkbox:checked + .training-toggle-switch .training-toggle-slider {
+        transform: translateX(24px);
+    }
+}
+
+/* Estilo moderno para o campo de leitura do contador */
+.leitura-contador-group {
+    margin: 1.5rem 0;
+}
+
+.leitura-contador-group > label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    font-size: 1rem;
+    color: #2d3748;
+    margin-bottom: 0.75rem;
+}
+
+/* Tabela de leituras por tear */
+.leituras-tabela-wrapper {
+    margin-top: 1.5rem;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    overflow-x: auto;
+    background: #fff;
+}
+
+.leituras-tabela {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 980px;
+}
+
+.leituras-tabela thead th {
+    background: #f8f9fa;
+    color: #495057;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    padding: 0.85rem 0.75rem;
+    border-bottom: 1px solid #e9ecef;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.leituras-tabela tbody td {
+    padding: 0.75rem;
+    border-bottom: 1px solid #f1f3f5;
+    vertical-align: middle;
+    color: #343a40;
+}
+
+.leituras-tabela tbody tr:hover {
+    background: #fdf8f2;
+}
+
+.leitura-input {
+    width: 100%;
+    min-width: 120px;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    font-size: 0.95rem;
+}
+
+.leitura-output {
+    font-weight: 600;
+    color: #212529;
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.status-pending {
+    background: #f1f3f5;
+    color: #6c757d;
+}
+
+.status-success {
+    background: #d3f9d8;
+    color: #2b8a3e;
+}
+
+.status-error {
+    background: #ffe3e3;
+    color: #c92a2a;
+}
+
+.leitura-contador-group > label i {
+    color: #667eea;
+    font-size: 1.1rem;
+}
+
+.leitura-contador-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: 2px solid #dee2e6;
+    border-radius: 12px;
+    padding: 0.75rem 1rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.leitura-contador-wrapper:hover {
+    background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+    border-color: #667eea;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+    transform: translateY(-1px);
+}
+
+.leitura-contador-wrapper:focus-within {
+    background: white;
+    border-color: #667eea;
+    box-shadow: 0 4px 16px rgba(102, 126, 234, 0.2), 0 0 0 3px rgba(102, 126, 234, 0.1);
+    transform: translateY(-2px);
+}
+
+.leitura-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 10px;
+    color: white;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    transition: all 0.3s ease;
+}
+
+.leitura-contador-wrapper:focus-within .leitura-icon {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.leitura-contador-wrapper input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #2d3748;
+    padding: 0 1rem;
+    outline: none;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    letter-spacing: 0.5px;
+}
+
+.leitura-contador-wrapper input::placeholder {
+    color: #a0aec0;
+    font-weight: 400;
+    font-size: 1.1rem;
+}
+
+.leitura-unit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-weight: 700;
+    font-size: 1rem;
+    border-radius: 8px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+    transition: all 0.3s ease;
+}
+
+.leitura-contador-wrapper:focus-within .leitura-unit {
+    transform: scale(1.05);
+    box-shadow: 0 4px 10px rgba(102, 126, 234, 0.4);
+}
+
+.leitura-contador-group .form-help {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: #f1f5f9;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    color: #64748b;
+}
+
+.leitura-contador-group .form-help i {
+    color: #667eea;
+    font-size: 0.9rem;
+}
+
+/* Animação de sucesso quando preenchido */
+.leitura-contador-wrapper.valid {
+    border-color: #48bb78;
+    background: linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%);
+}
+
+.leitura-contador-wrapper.valid .leitura-icon {
+    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+}
+
+.leitura-contador-wrapper.valid .leitura-unit {
+    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+}
+
+/* Responsividade para o campo de leitura */
+@media (max-width: 768px) {
+    .leitura-contador-wrapper input {
+        font-size: 1.25rem;
+    }
+    
+    .leitura-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 1.1rem;
+    }
+    
+    .leitura-unit {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.9rem;
+    }
+}
+
+/* Botão para copiar leitura anterior */
+.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: white;
+    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+
+.btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+}
+
+.btn-secondary:active {
+    transform: translateY(0);
+}
+
+/* Estilos modernos para o formulário */
+.modern-form-container {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.modern-card-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 2rem;
+    color: white;
+}
+
+.modern-card-header .card-title {
+    color: white;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.modern-card-header .card-subtitle {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-weight: 400;
+}
+
+.modern-form {
+    padding: 2rem;
+}
+
+/* Estilo moderno para campos select */
+.modern-select-group label,
+.modern-input-group label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #2d3748;
+    margin-bottom: 0.5rem;
+}
+
+.modern-select-group label i,
+.modern-input-group label i {
+    color: #667eea;
+    font-size: 1rem;
+}
+
+.modern-select-group select,
+.modern-input-group input[type="date"],
+.modern-input-group input[type="time"] {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    color: #2d3748;
+    background: white;
+    transition: all 0.3s ease;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.modern-select-group select:hover,
+.modern-input-group input:hover {
+    border-color: #cbd5e0;
+    background: #f8f9fa;
+}
+
+.modern-select-group select:focus,
+.modern-input-group input:focus {
+    outline: none;
+    border-color: #667eea;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* Estilo para input com unidade */
+.input-with-icon {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0.5rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.input-with-icon:hover {
+    border-color: #cbd5e0;
+    background: #f8f9fa;
+}
+
+.input-with-icon:focus-within {
+    border-color: #667eea;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.input-with-icon input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2d3748;
+    outline: none;
+    padding: 0.375rem;
+}
+
+.input-unit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.375rem 0.75rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-weight: 700;
+    font-size: 0.875rem;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+/* Estilo moderno para os cards de informação */
+.modern-info-card {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: 2px solid #dee2e6;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.modern-info-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    border-color: #667eea;
+}
+
+.modern-info-card h4 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #2d3748;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.modern-info-card h4 i {
+    color: #667eea;
+    font-size: 1.2rem;
+}
+
+.info-content {
+    background: white;
+    border-radius: 8px;
+    padding: 1rem;
+    min-height: 60px;
+}
+
+/* Melhorias nos form-help */
+.modern-input-group .form-help {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: #f1f5f9;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    color: #64748b;
+}
+
+.modern-input-group .form-help i {
+    color: #667eea;
+    font-size: 0.9rem;
+}
+
+/* Responsividade para os novos estilos */
+@media (max-width: 768px) {
+    .modern-card-header {
+        padding: 1.5rem;
+    }
+    
+    .modern-card-header .card-title {
+        font-size: 1.25rem;
+    }
+    
+    .modern-form {
+        padding: 1.5rem;
+    }
+    
+    .modern-info-card {
+        padding: 1rem;
+    }
+}
+</style>
+{% endblock %}
+
+<script>
+// Rota para buscar última leitura da máquina OU contador inicial
+router.get('/ultima/:maquinaId', async (req, res) => {
+    try {
+        const { maquinaId } = req.params;
+        console.log('Buscando última leitura para máquina:', maquinaId);
+        // Primeiro tenta buscar na tabela de leituras
+        const [leituras] = await db.query(`
+            SELECT 
+                l.*,
+                l.data as data_leitura,
+                l.hora as hora_leitura,
+                o.nome as operador_nome,
+                m.nome as maquina_nome
+            FROM leituras l
+            LEFT JOIN operadores o ON l.operador_id = o.id
+            LEFT JOIN maquinas m ON l.maquina_id = m.id
+            WHERE l.maquina_id = ?
+            ORDER BY l.data DESC, l.hora DESC
+            LIMIT 1
+        `, [maquinaId]);
+        
+        if (leituras.length > 0) {
+            console.log('Leitura encontrada na tabela leituras:', leituras[0]);
+            return res.json({
+                success: true,
+                data: leituras[0]
+            });
+        }
+        
+        // Se não encontrou leitura, busca o contador inicial da máquina
+        console.log('Nenhuma leitura encontrada, buscando contador inicial da máquina');
+        
+        const [maquinas] = await db.query(`
+            SELECT 
+                id as maquina_id,
+                nome as maquina_nome,
+                contador_inicial as leitura_atual,
+                tipo_maquina as tipo_tecido,
+                CURRENT_DATE as data_leitura,
+                CURRENT_TIME as hora_leitura
+            FROM maquinas 
+            WHERE id = ?
+        `, [maquinaId]);
+        
+        if (maquinas.length > 0 && maquinas[0].leitura_atual !== null) {
+            console.log('Contador inicial da máquina encontrado:', maquinas[0]);
+            return res.json({
+                success: true,
+                data: {
+                    ...maquinas[0],
+                    turno: 'N/A',
+                    operador_nome: 'Inicial'
+                },
+                isInitial: true // Flag para indicar que é o contador inicial
+            });
+        }
+        
+        // Nenhuma leitura e nenhum contador inicial
+        console.log('Nenhuma leitura ou contador inicial encontrado');
+        res.json({
+            success: true,
+            data: null,
+            message: 'Nenhuma leitura encontrada para esta máquina'
+        });
+    
+    } catch (error) {
+        console.error('Erro ao buscar última leitura:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Erro ao buscar última leitura',
+            error: error.message
+        });
+    }
+});
+
+function displayLeituraAnterior(leitura) {
+    const infoDiv = document.getElementById('leitura-anterior-info');
+    if (!infoDiv) {
+        console.error('ERRO: Elemento leitura-anterior-info não encontrado!');
+        return;
+    }
+    
+    console.log('EXIBINDO LEITURA ANTERIOR:');
+    console.log('Valor recebido:', leitura.leitura_atual);
+    console.log('Tipo do valor:', typeof leitura.leitura_atual);
+    
+    // Converter para número (remover pontos de milhar, trocar vírgula por ponto)
+    const valorNumerico = parseFloat(String(leitura.leitura_atual).replace(/\./g, '').replace(',', '.'));
+    
+    // Verificar se é contador inicial ou leitura anterior
+    const isContadorInicial = leitura.operador_nome === 'Inicial' || !leitura.id;
+    const labelLeitura = isContadorInicial ? 'Contador inicial (Máquina)' : 'Última leitura (Máquina)';
+    
+    infoDiv.innerHTML = `
+        <div class="info-row">
+            <span class="info-label">${labelLeitura}:</span>
+            <span class="info-value">${valorNumerico.toLocaleString('pt-BR')} metros</span>
+        </div>
+        ${!isContadorInicial ? `
+        <div class="info-row">
+            <span class="info-label">Data:</span>
+            <span class="info-value">${formatDate(leitura.data_leitura)}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Turno:</span>
+            <span class="info-value">${leitura.turno || 'N/A'}</span>
+        </div>
+        ${leitura.operador_nome ? `
+        <div class="info-row">
+            <span class="info-label">Operador anterior:</span>
+            <span class="info-value">${leitura.operador_nome}</span>
+        </div>
+        ` : ''}
+        ${leitura.hora_leitura ? `
+        <div class="info-row">
+            <span class="info-label">Hora:</span>
+            <span class="info-value">${leitura.hora_leitura}</span>
+        </div>
+        ` : ''}
+        ` : '<div class="info-row"><span class="info-label" style="color: #666; font-style: italic;">Primeira leitura desta máquina</span></div>'}
+    `;
+    
+    // Armazenar valor original (numérico) para cálculos
+    infoDiv.dataset.leituraAnterior = valorNumerico;
+    
+    console.log('VALOR ARMAZENADO NO DATASET:');
+    console.log('dataset.leituraAnterior:', infoDiv.dataset.leituraAnterior);
+    console.log('Tipo:', typeof infoDiv.dataset.leituraAnterior);
+    
+    // Preencher automaticamente o campo de leitura atual com a última leitura
+    const leituraAtualInput = document.getElementById('leitura-atual');
+    if (leituraAtualInput) {
+        // Formatar com separador de milhar (ponto)
+        const valorFormatado = valorNumerico.toLocaleString('pt-BR', {
+            maximumFractionDigits: 0,
+            useGrouping: true
+        });
+        leituraAtualInput.value = valorFormatado;
+        console.log(' Campo leitura atual preenchido com:', valorFormatado);
+        console.log(' Valor no campo:', leituraAtualInput.value);
+    } else {
+        console.error(' Campo leitura-atual não encontrado!');
+    }
+    
+    // Recalcular produção automaticamente
+    calcularProducaoTurno();
+}
+
+function displayNoLeituraAnterior(maquina) {
+    const infoDiv = document.getElementById('leitura-anterior-info');
+    if (!infoDiv) {
+        console.error('ERRO: Elemento leitura-anterior-info não encontrado!');
+        return;
+    }
+    
+    // Se a máquina tem contador inicial, usar esse valor
+    const contadorInicial = maquina?.contador_inicial || 0;
+    
+    console.log('EXIBINDO CONTADOR INICIAL DA MÁQUINA');
+    console.log('Máquina:', maquina?.nome);
+    console.log('Contador inicial:', contadorInicial);
+    
+    infoDiv.innerHTML = `
+        <div class="info-row">
+            <span class="info-label">Contador inicial (Máquina):</span>
+            <span class="info-value">${contadorInicial} metros</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label" style="color: #666; font-style: italic;">Primeira leitura desta máquina</span>
+        </div>
+    `;
+    
+    // Armazenar valor no dataset para cálculos
+    infoDiv.dataset.leituraAnterior = contadorInicial;
+    
+    console.log('CONTADOR INICIAL ARMAZENADO NO DATASET:');
+    console.log('dataset.leituraAnterior:', infoDiv.dataset.leituraAnterior);
+    console.log('Tipo:', typeof infoDiv.dataset.leituraAnterior);
+    
+    // Preencher automaticamente o campo de leitura atual com o contador inicial
+    const leituraAtualInput = document.getElementById('leitura-atual');
+    if (leituraAtualInput && contadorInicial > 0) {
+        const valorFormatado = contadorInicial.toLocaleString('pt-BR', {
+            maximumFractionDigits: 0,
+            useGrouping: true
+        });
+        leituraAtualInput.value = valorFormatado;
+        console.log(' Campo leitura atual preenchido com contador inicial:', valorFormatado);
+        console.log(' Valor no campo:', leituraAtualInput.value);
+    } else {
+        if (!leituraAtualInput) {
+            console.error(' Campo leitura-atual não encontrado!');
+        } else {
+            console.log(' Contador inicial é zero ou inválido');
+        }
+    }
+    
+    // Recalcular produção
+    calcularProducaoTurno();
+}
+
+function handleMaquinaChange(event) {
+    const maquinaId = event.target.value;
+    console.log('Máquina selecionada:', maquinaId);
+    
+    if (maquinaId) {
+        // Buscar máquina nos dados carregados
+        const maquina = maquinasData.find(m => m.id == maquinaId);
+        
+        console.log('DADOS DA MÁQUINA ENCONTRADA:');
+        console.log('ID:', maquina?.id);
+        console.log('Nome:', maquina?.nome);
+        console.log('Contador Inicial:', maquina?.contador_inicial);
+        console.log('Tipo:', maquina?.tipo_maquina);
+        
+        if (maquina && maquina.tipo_maquina) {
+            // Preencher automaticamente o campo de tipo de tecido
+            const tipoTecidoSelect = document.getElementById('tipo-tecido');
+            if (tipoTecidoSelect) {
+                const tipoMaquina = maquina.tipo_maquina.toUpperCase();
+                
+                // Se a máquina produz apenas um tipo, selecionar automaticamente
+                if (tipoMaquina === 'CORPO' || tipoMaquina === 'FUNDO') {
+                    tipoTecidoSelect.value = tipoMaquina.charAt(0) + tipoMaquina.slice(1).toLowerCase();
+                    console.log('Tipo de tecido preenchido automaticamente:', tipoTecidoSelect.value);
+                    
+                    // Recalcular produção com o novo tipo
+                    calcularProducaoTurno();
+                }
+            }
+            
+            // Atualizar gramaturas disponíveis baseado no tipo da máquina
+            updateGramaturasByMaquina(maquina);
+        }
+        
+        loadUltimaLeitura(maquinaId, maquina);
+        
+        console.log('Carregando última leitura da máquina ID:', maquinaId);
+    } else {
+        clearLeituraAnterior();
+        resetGramaturas();
+    }
+}
+</script>
