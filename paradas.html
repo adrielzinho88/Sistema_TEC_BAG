@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-chart-line"></i>
+        Produção
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-pause-circle"></i>
+    <span>Paradas de Máquina</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-pause-circle"></i> Apontamento de Paradas de Máquina</h2>
+    <p class="page-subtitle">Registre paradas de máquinas com motivos e observações.</p>
+    <div class="header-actions">
+        <button class="btn btn-secondary" id="btn-exportar">
+            <i class="fas fa-download"></i>
+            Exportar
+        </button>
+        <button class="btn btn-primary" id="btn-nova-parada">
+            <i class="fas fa-plus"></i>
+            Nova Parada
+        </button>
+    </div>
+</div>
+
+<!-- Barra de Filtros -->
+<div class="periodo-filter-bar">
+    <div class="periodo-filter-content">
+        <div class="periodo-filter-label">
+            <i class="fas fa-filter"></i>
+            <span>Filtros:</span>
+        </div>
+        <div class="periodo-filter-inputs filtros-paradas">
+            <input type="date" id="filtro-periodo-inicio" class="periodo-input" placeholder="Data inicial">
+            <span class="periodo-separator">até</span>
+            <input type="date" id="filtro-periodo-fim" class="periodo-input" placeholder="Data final">
+            
+            <select id="filtro-maquina" name="maquina_id" class="periodo-select">
+                <option value="">Todas as máquinas</option>
+            </select>
+            
+            <select id="filtro-status" name="status" class="periodo-select">
+                <option value="">Todos os status</option>
+                <option value="Em Andamento">Em Andamento</option>
+                <option value="Finalizada">Finalizada</option>
+            </select>
+            
+            <select id="filtro-motivo" name="motivo" class="periodo-select">
+                <option value="">Todos os motivos</option>
+                <option value="Manutenção">Manutenção</option>
+                <option value="Quebra">Quebra</option>
+                <option value="Outros">Outros</option>
+            </select>
+        </div>
+        <div class="periodo-filter-actions">
+            <button type="button" class="btn-filtro btn-filtro-aplicar" id="btn-aplicar-filtros">
+                <i class="fas fa-search"></i>
+                Filtrar
+            </button>
+            <button type="button" class="btn-filtro btn-filtro-limpar" id="btn-limpar-todos-filtros" title="Limpar todos os filtros">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Estatísticas -->
+<div class="stats-container" id="stats-container">
+    <div class="stat-card stat-card-total">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-title">Total de Paradas</div>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value" id="stat-total-paradas">0</div>
+            <div class="stat-subtitle">Registros no período</div>
+        </div>
+    </div>
+    
+    <div class="stat-card stat-card-andamento">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <i class="fas fa-pause-circle"></i>
+            </div>
+            <div class="stat-title">Em Andamento</div>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value" id="stat-em-andamento">0</div>
+            <div class="stat-subtitle">Paradas ativas</div>
+        </div>
+        <div class="stat-footer">
+            <i class="fas fa-info-circle"></i>
+            <span id="stat-andamento-info">Aguardando finalização</span>
+        </div>
+    </div>
+    
+    <div class="stat-card stat-card-finalizadas">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-title">Finalizadas</div>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value" id="stat-finalizadas">0</div>
+            <div class="stat-subtitle">Paradas concluídas</div>
+        </div>
+        <div class="stat-footer">
+            <i class="fas fa-chart-line"></i>
+            <span id="stat-finalizadas-percent">0%</span> do total
+        </div>
+    </div>
+    
+    <div class="stat-card stat-card-tempo">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-title">Tempo Total</div>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value" id="stat-tempo-total">0h</div>
+            <div class="stat-subtitle">Tempo parado</div>
+        </div>
+        <div class="stat-footer">
+            <i class="fas fa-hourglass-half"></i>
+            <span id="stat-tempo-minutos">0 minutos</span>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Paradas Recentes -->
+<div class="form-container">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-clock"></i>
+            Últimas Paradas Registradas
+        </h3>
+        <span class="badge badge-info">Últimos 10 registros</span>
+    </div>
+    
+    <div class="table-container">
+        <table class="data-table" id="paradas-table">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Máquina</th>
+                    <th>Setor</th>
+                    <th>Turno</th>
+                    <th>Início</th>
+                    <th>Fim</th>
+                    <th>Duração</th>
+                    <th>Motivo</th>
+                    <th>Operador</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="paradas-tbody">
+                <tr>
+                    <td colspan="11" class="loading-row">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        Carregando dados...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="table-footer">
+        <div class="table-info">
+            <span id="table-info-text">Mostrando últimos 10 registros</span>
+        </div>
+        <div class="table-actions">
+            <a href="{{ url_for('manutencao_polijuta') }}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-history"></i>
+                Ver Histórico Completo
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Nova/Editar Parada -->
+<div id="modal-parada" class="modal" style="display: none;">
+    <div class="modal-content modal-md">
+        <div class="modal-header-parada">
+            <h3 class="modal-title" id="modal-parada-title">
+                <i class="fas fa-plus-circle"></i>
+                Nova Parada
+            </h3>
+            <button class="modal-close" id="btn-fechar-modal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <form id="parada-form" class="form">
+                <input type="hidden" id="parada-id" name="id">
+
+                <div class="form-group">
+                    <label for="parada-setor">Setor *</label>
+                    <select id="parada-setor" name="setor_id" required>
+                        <option value="">Selecione o setor</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="parada-maquina">Máquina *</label>
+                    <select id="parada-maquina" name="maquina_id" required>
+                        <option value="">Selecione a máquina</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="parada-turno">Turno *</label>
+                    <select id="parada-turno" name="turno" required>
+                        <option value="">Selecione o turno</option>
+                        <option value="Turno A">Turno A</option>
+                        <option value="Turno B">Turno B</option>
+                        <option value="Turno C">Turno C</option>
+                        <option value="Horario comercial">Horário comercial</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="parada-funcionario">Operador</label>
+                    <select id="parada-funcionario" name="funcionario_id">
+                        <option value="">Selecione o operador</option>
+                    </select>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="parada-data">Data da Parada *</label>
+                        <input type="date" id="parada-data" name="data_parada" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="parada-hora-inicio">Hora Início *</label>
+                        <input type="time" id="parada-hora-inicio" name="hora_inicio" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="parada-motivo">Motivo *</label>
+                    <select id="parada-motivo" name="motivo" required>
+                        <option value="">Selecione o motivo</option>
+                        <option value="Manutenção">Manutenção</option>
+                        <option value="Quebra">Quebra</option>
+                        <option value="Outros">Outros</option>
+                        <option value="Falta de material">Falta de material</option>
+                        <option value="Falta de colaboradores">Falta de colaboradores</option>
+                        <option value="Setup">Setup</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="parada-descricao">Descrição Detalhada</label>
+                    <textarea id="parada-descricao" name="descricao" rows="4" 
+                              placeholder="Descreva o problema ou motivo da parada..."></textarea>
+                </div>
+            </form>
+        </div>
+        
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="btn-cancelar-modal">
+                <i class="fas fa-times"></i>
+                Cancelar
+            </button>
+            <button type="submit" form="parada-form" class="btn btn-primary" id="btn-salvar-parada">
+                <i class="fas fa-save"></i>
+                Salvar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Visualizar Detalhes -->
+<div id="modal-detalhes" class="modal" style="display: none;">
+    <div class="modal-content modal-md">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-info-circle"></i>
+                Detalhes da Parada
+            </h3>
+            <button class="modal-close" id="btn-fechar-detalhes">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body" id="detalhes-content">
+            <!-- Conteúdo será preenchido dinamicamente -->
+        </div>
+        
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="btn-fechar-detalhes-footer">
+                <i class="fas fa-times"></i>
+                Fechar
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Detectar setor baseado na URL
+window.APP_MACHINE_SETOR = window.location.pathname.includes('polijuta') ? 'POLIJUTA' : 'RAFIBAG';
+</script>
+<script src="{{ url_for('static', filename='js/paradas.js') }}"></script>
+{% endblock %}
