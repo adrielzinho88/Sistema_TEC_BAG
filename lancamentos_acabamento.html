@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-industry"></i>
+        Acabamento
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-list"></i>
+    <span>Lançamentos</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-list"></i> Lançamentos de Produção - Acabamento</h2>
+    <div class="header-actions">
+        <button class="btn btn-secondary">
+            <i class="fas fa-download"></i>
+            Relatório
+        </button>
+    </div>
+</div>
+
+<div class="form-container modern-form-container">
+    <div class="card-header modern-card-header">
+        <h3 class="card-title">
+            <i class="fas fa-plus-circle"></i>
+            Registrar Lançamento de Produção
+        </h3>
+        <p class="card-subtitle">
+            <i class="fas fa-info-circle"></i>
+            Preencha os dados da produção do setor de acabamento
+        </p>
+    </div>
+    <form id="lancamento-acabamento-form" class="form modern-form">
+
+        <div class="form-row">
+            <div class="form-group modern-select-group">
+                <label for="lancamento-turno">
+                    <i class="fas fa-clock"></i>
+                    Turno *
+                </label>
+                <select id="lancamento-turno" name="turno" required>
+                    <option value="">Selecionar Turno</option>
+                    <option value="Turno A">Turno A (05:00 - 13:20)</option>
+                    <option value="Turno B">Turno B (13:20 - 21:40)</option>
+                    <option value="Turno C">Turno C (21:40 - 05:00)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group modern-input-group">
+                <label for="data-lancamento">
+                    <i class="fas fa-calendar-alt"></i>
+                    Data do Lançamento *
+                </label>
+                <input type="date" id="data-lancamento" name="data_lancamento" required>
+            </div>
+            <div class="form-group modern-input-group">
+                <label for="hora-lancamento">
+                    <i class="fas fa-clock"></i>
+                    Hora do Lançamento
+                </label>
+                <input type="time" id="hora-lancamento" name="hora_lancamento">
+            </div>
+        </div>
+
+        <div class="lancamentos-tabela-wrapper">
+            <table class="lancamentos-tabela">
+                <thead>
+                    <tr>
+                        <th>Máquina</th>
+                        <th>Operador</th>
+                        <th>Em Treinamento</th>
+                        <th>Tipo de Tecido</th>
+                        <th>Quantidade</th>
+                        <th>Unidade</th>
+                        <th>Observações</th>
+                    </tr>
+                </thead>
+                <tbody id="lancamentos-tabela-body">
+                    <tr class="table-loading">
+                        <td colspan="7">Carregando máquinas...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                Salvar Lançamentos
+            </button>
+            <button type="button" id="cancelar-form" class="btn btn-secondary">
+                <i class="fas fa-times"></i>
+                Cancelar
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="table-container">
+    <div class="card-header modern-card-header">
+        <h3 class="card-title">
+            <i class="fas fa-history"></i>
+            Histórico de Lançamentos
+        </h3>
+        <div class="header-filters">
+            <input type="date" id="filtro-data-inicio" class="filter-input">
+            <input type="date" id="filtro-data-fim" class="filter-input">
+            <button id="filtrar-historico" class="btn btn-sm btn-primary">
+                <i class="fas fa-filter"></i>
+                Filtrar
+            </button>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Turno</th>
+                    <th>Máquina</th>
+                    <th>Operador</th>
+                    <th>Tipo de Tecido</th>
+                    <th>Quantidade</th>
+                    <th>Unidade</th>
+                    <th>Treinamento</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="historico-lancamentos">
+                <tr>
+                    <td colspan="9" class="text-center">
+                        <i class="fas fa-spinner fa-spin"></i> Carregando histórico...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.lancamentos-tabela-wrapper {
+    overflow-x: auto;
+    margin: 20px 0;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+}
+
+.lancamentos-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.lancamentos-tabela th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 12px 8px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 13px;
+    border-right: 1px solid rgba(255, 255, 255, 0.2);
+    white-space: nowrap;
+}
+
+.lancamentos-tabela th:last-child {
+    border-right: none;
+}
+
+.lancamentos-tabela td {
+    padding: 8px;
+    border-bottom: 1px solid #f0f0f0;
+    text-align: center;
+}
+
+.lancamentos-tabela tbody tr:hover {
+    background-color: #f8f9ff;
+}
+
+.lancamento-input {
+    padding: 6px 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    width: 100%;
+    font-size: 13px;
+}
+
+.lancamento-input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+}
+
+.operador-select, .tipo-tecido-select, .unidade-select {
+    min-width: 150px;
+}
+
+.quantidade-input {
+    min-width: 100px;
+}
+
+.observacoes-input {
+    min-width: 200px;
+}
+
+.em-treinamento-checkbox {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.table-loading {
+    text-align: center;
+    padding: 20px;
+    color: #666;
+}
+
+.header-filters {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.filter-input {
+    padding: 6px 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+</style>
+
+<script src="{{ url_for('static', filename='js/lancamentos_acabamento.js') }}"></script>
+{% endblock %}
