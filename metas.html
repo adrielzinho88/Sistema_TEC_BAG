@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-trophy"></i>
+        Gestão
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-bullseye"></i>
+    <span>Metas de Premiação</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-bullseye"></i> Metas de Premiação</h2>
+    <div class="header-actions">
+        <button class="btn btn-primary" id="btn-nova-meta">
+            <i class="fas fa-plus"></i>
+            Nova Meta
+        </button>
+    </div>
+</div>
+
+<!-- Formulário de Meta -->
+<div class="form-container" id="form-meta-container" style="display: none;">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-plus-circle"></i>
+            <span id="form-title">Cadastrar Meta de Premiação</span>
+        </h3>
+        <button class="btn btn-text" id="btn-cancelar-meta">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    <form id="meta-form" class="form">
+        <input type="hidden" id="meta-id" name="id">
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="meta-nome">Nome da Meta *</label>
+                <input type="text" id="meta-nome" name="nome" required 
+                       placeholder="">
+            </div>
+            <div class="form-group">
+                <label for="meta-tipo">Tipo de Meta *</label>
+                <select id="meta-tipo" name="tipo" required>
+                    <option value="">Selecione o tipo</option>
+                    <option value="INDIVIDUAL">Individual (por operador)</option>
+                    <option value="EQUIPE">Equipe (por turno)</option>
+                    <option value="MAQUINA">Máquina (por equipamento)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-section-title">
+            <h4><i class="fas fa-cog"></i> Especificações da Meta (Opcional)</h4>
+            <small>Defina metas específicas por turno, tipo de tecido e gramatura. Deixe em branco para aplicar a todos.</small>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Turno(s)</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="turno" value="Turno A" class="turno-checkbox">
+                        <span>Turno A</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="turno" value="Turno B" class="turno-checkbox">
+                        <span>Turno B</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="turno" value="Turno C" class="turno-checkbox">
+                        <span>Turno C</span>
+                    </label>
+                </div>
+                <small class="form-help">Deixe desmarcado para aplicar a todos os turnos</small>
+            </div>
+            <div class="form-group">
+                <label for="meta-tipo-tecido">Tipo de Tecido</label>
+                <select id="meta-tipo-tecido" name="tipo_tecido">
+                    <option value="">Todos os tipos</option>
+                </select>
+                <small class="form-help">Deixe em branco para aplicar a todos os tipos</small>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Gramatura(s)</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="gramatura" value="0.16" class="gramatura-checkbox">
+                        <span>0,16 Gr</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="gramatura" value="0.19" class="gramatura-checkbox">
+                        <span>0,19 Gr</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="gramatura" value="0.20" class="gramatura-checkbox">
+                        <span>0,20 Gr</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="gramatura" value="0.22" class="gramatura-checkbox">
+                        <span>0,22 Gr</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="gramatura" value="0.23" class="gramatura-checkbox">
+                        <span>0,23 Gr</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="gramatura" value="0.236" class="gramatura-checkbox">
+                        <span>0,236 Gr</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="gramatura" value="0.24" class="gramatura-checkbox">
+                        <span>0,24 Gr</span>
+                    </label>
+                </div>
+                <small class="form-help">Deixe desmarcado para aplicar a todas as gramaturas</small>
+            </div>
+            <div class="form-group">
+                <label for="meta-metros">Meta de Premiação (metros)</label>
+                <input type="number" id="meta-metros" name="meta_metros" 
+                       min="0" step="1"
+                       placeholder="">
+                <small class="form-help">Meta em metros</small>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="meta-percentual-minimo">Percentual Mínimo (%) *</label>
+                <input type="number" id="meta-percentual-minimo" name="percentual_minimo" 
+                       required min="0" max="200" step="0.1" value="100"
+                       placeholder="Ex: 85">
+                <small class="form-help">Percentual da meta para ganhar prêmio</small>
+            </div>
+            <div class="form-group">
+                <label for="meta-percentual-maximo">Percentual Máximo (%)</label>
+                <input type="number" id="meta-percentual-maximo" name="percentual_maximo" 
+                       min="0" max="200" step="0.1"
+                       placeholder="">
+                <small class="form-help">Percentual máximo para bonificação</small>
+            </div>
+            <div class="form-group">
+                <label for="meta-valor-premio">Valor do Prêmio Base (R$) *</label>
+                <input type="number" id="meta-valor-premio" name="valor_premio" 
+                       required min="0" step="0.01"
+                       placeholder="Ex: 200">
+                <small class="form-help">Valor ao atingir o percentual mínimo</small>
+            </div>
+        </div>
+
+        <div class="form-section-title">
+            <h4><i class="fas fa-chart-line"></i> Premiação Progressiva (Opcional)</h4>
+            <small>Configure bonificação adicional por cada 1% acima da meta</small>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="meta-valor-por-percentual">A cada 1% = _ (R$)</label>
+                <input type="number" id="meta-valor-por-percentual" name="valor_por_percentual" 
+                       min="0" step="0.01"
+                       placeholder="Ex: 50">
+                <small class="form-help">Valor adicional a cada 1% acima da meta mínima</small>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="meta-periodo">Período de Avaliação *</label>
+                <select id="meta-periodo" name="periodo_avaliacao" required>
+                    <option value="">Selecione o período</option>
+                    <option value="DIARIO">Diário</option>
+                    <option value="SEMANAL">Semanal</option>
+                    <option value="MENSAL">Mensal</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="meta-status">Status *</label>
+                <select id="meta-status" name="ativo" required>
+                    <option value="true">Ativa</option>
+                    <option value="false">Inativa</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="meta-descricao">Descrição</label>
+            <textarea id="meta-descricao" name="descricao" rows="3"
+                      placeholder="Descreva as condições e critérios da meta..."></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                Salvar Meta
+            </button>
+            <button type="button" class="btn btn-secondary" id="btn-cancelar-form">
+                <i class="fas fa-times"></i>
+                Cancelar
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Lista de Metas -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-list"></i>
+            Metas Cadastradas
+        </h3>
+        <div class="card-actions">
+            <select id="filtro-tipo-meta" class="form-control">
+                <option value="">Todos os tipos</option>
+                <option value="INDIVIDUAL">Individual</option>
+                <option value="EQUIPE">Equipe</option>
+                <option value="MAQUINA">Máquina</option>
+            </select>
+            <select id="filtro-status-meta" class="form-control">
+                <option value="">Todos os status</option>
+                <option value="true">Ativas</option>
+                <option value="false">Inativas</option>
+            </select>
+        </div>
+    </div>
+    <div class="card-content">
+        <div id="metas-list" class="records-list">
+            <!-- Metas serão carregadas aqui -->
+        </div>
+    </div>
+</div>
+
+<!-- Ranking de Premiações -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-trophy"></i>
+            Ranking do Mês Atual
+        </h3>
+        <div class="card-actions">
+            <select id="filtro-ranking-tipo" class="form-control">
+                <option value="INDIVIDUAL">Por Operador</option>
+                <option value="EQUIPE">Por Turno</option>
+                <option value="MAQUINA">Por Máquina</option>
+            </select>
+        </div>
+    </div>
+    <div class="card-content">
+        <div id="ranking-premiacao" class="table-container">
+            <!-- Ranking será carregado aqui -->
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.PAGE_SETOR = "{{ page_setor or '' }}";</script>
+<script src="{{ url_for('static', filename='js/metas.js') }}"></script>
+{% endblock %}
