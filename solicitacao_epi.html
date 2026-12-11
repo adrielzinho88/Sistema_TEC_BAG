@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/epi.css') }}">
+<style>
+  .epi-tamanho-item {
+    flex: 0 0 auto;
+    min-width: 110px;
+    max-width: 140px;
+    font-size: 0.9rem;
+  }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-hard-hat"></i>
+        EPI
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-clipboard-list"></i>
+    <span>Solicitação de EPI</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div id="solicitacao-epi-page"
+     data-user-nome="{{ current_user.nome_completo or current_user.username }}">
+
+<div class="page-header">
+    <h2><i class="fas fa-hard-hat"></i> Solicitação de EPI</h2>
+    <div class="header-actions">
+        <button class="btn btn-secondary" onclick="carregarSolicitacoes()">
+            <i class="fas fa-sync-alt"></i>
+            Atualizar
+        </button>
+    </div>
+</div>
+
+<!-- Formulário de Nova Solicitação -->
+<div class="epi-form-container">
+    <div class="card-header">
+        <h3><i class="fas fa-plus-circle"></i> Nova Solicitação</h3>
+    </div>
+    <div class="epi-form-body">
+        <form id="form-solicitacao">
+            <div class="form-group">
+                <label for="sol-solicitante">
+                    <i class="fas fa-user"></i>
+                    Responsável pela solicitação
+                </label>
+                <input type="text" id="sol-solicitante"
+                       value="{{ current_user.nome_completo or current_user.username }}"
+                       disabled>
+            </div>
+
+            <div class="form-group">
+                <label for="sol-data">
+                    <i class="fas fa-calendar-alt"></i>
+                    Data da solicitação
+                </label>
+                <input type="text" id="sol-data"
+                       value="{{ data_hora_atual }}"
+                       disabled>
+            </div>
+
+            <div class="form-group">
+                <label for="colaborador">
+                    <i class="fas fa-users"></i>
+                    Colaborador *
+                </label>
+                <input type="text" id="colaborador" name="colaborador"
+                       placeholder="Nome do colaborador..." required
+                       onkeydown="return event.key !== 'Enter'">
+            </div>
+
+            <div class="form-group">
+                <label for="sol-setor">
+                    <i class="fas fa-building"></i>
+                    Setor
+                </label>
+                <input type="text" id="sol-setor" name="setor"
+                       placeholder="Ex: Tecelagem, Acabamento..."
+                       onkeydown="return event.key !== 'Enter'">
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <i class="fas fa-hard-hat"></i>
+                    EPI a ser solicitado *
+                </label>
+                <div id="epi-lista-form">
+                    <div class="epi-linha">
+                        <select class="epi-input-item">
+                            <option value="">— Selecione um EPI cadastrado —</option>
+                        </select>
+                        <button type="button" class="btn-remover-epi" onclick="removerLinhaEPI(this)"
+                                style="display:none" title="Remover">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="button" class="btn-add-epi" onclick="adicionarLinhaEPI()">
+                    <i class="fas fa-plus"></i> Adicionar EPI
+                </button>
+            </div>
+
+            <div class="form-group">
+                <label for="sol-observacoes">
+                    <i class="fas fa-sticky-note"></i>
+                    Observações
+                </label>
+                <textarea id="sol-observacoes" name="observacoes" rows="3"
+                          placeholder="Informações adicionais sobre a solicitação..."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="btn-solicitar">
+                    <i class="fas fa-paper-plane"></i>
+                    Solicitar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de Solicitações -->
+<div class="epi-lista-container">
+    <div class="card-header">
+        <h3><i class="fas fa-list"></i> Solicitações</h3>
+    </div>
+    <div class="epi-lista" id="lista-solicitacoes">
+        <div class="loading-state">
+            <i class="fas fa-spinner fa-spin"></i>
+            Carregando...
+        </div>
+    </div>
+</div>
+
+</div>
+<script src="{{ url_for('static', filename='js/solicitacao_epi.js') }}"></script>
+{% endblock %}
