@@ -1,0 +1,364 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="{{ url_for('extrusao.manutencao_extrusao') }}">
+        <i class="fas fa-cog"></i>
+        Manutenção Extrusão
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-wrench"></i>
+    <span>Manutenção Extrusão — Bobinadeiras</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-wrench"></i> Manutenção Polijuta — Bobinadeiras Extrusão</h2>
+    <p class="page-subtitle">Acompanhe e finalize paradas registradas automaticamente pelas bobinadeiras das máquinas de extrusão.</p>
+    <div class="header-actions">
+        <a href="{{ url_for('extrusao.manutencao_extrusao') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i>
+            Voltar ao Monitoramento
+        </a>
+    </div>
+</div>
+
+<!-- Cards de Estatísticas -->
+<div class="stats-container">
+    <div class="stat-card stat-card-paradas-total">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);">
+                <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <div class="stat-title">Chamados Abertos</div>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value" id="stat-abertos">0</div>
+            <div class="stat-subtitle">Aguardando atendimento</div>
+        </div>
+        <div class="stat-footer">
+            <i class="fas fa-clock"></i>
+            <span id="stat-abertos-info">Nenhum ativo</span>
+        </div>
+    </div>
+
+    <div class="stat-card stat-card-manutencao">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #f39c12 0%, #d68910 100%);">
+                <i class="fas fa-tools"></i>
+            </div>
+            <div class="stat-title">Finalizados Hoje</div>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value" id="stat-finalizados-hoje">0</div>
+            <div class="stat-subtitle">Chamados atendidos</div>
+        </div>
+    </div>
+
+    <div class="stat-card stat-card-concluidas">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #27ae60 0%, #229954 100%);">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-title">Total no Período</div>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value" id="stat-total-periodo">0</div>
+            <div class="stat-subtitle">Paradas registradas</div>
+        </div>
+        <div class="stat-footer">
+            <i class="fas fa-hourglass-half"></i>
+            Tempo total: <span id="stat-tempo-total">0h</span>
+        </div>
+    </div>
+
+    <div class="stat-card stat-card-preventivas">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-title">Duração Média</div>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value" id="stat-duracao-media">0min</div>
+            <div class="stat-subtitle">Por chamado finalizado</div>
+        </div>
+    </div>
+
+    <div class="stat-card" style="border-top: 4px solid #be123c;">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);">
+                <i class="fas fa-ban"></i>
+            </div>
+            <div class="stat-title">Bloqueadas</div>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value" id="stat-bloqueadas" style="color: white;">0</div>
+            <div class="stat-subtitle">Falta de peças</div>
+        </div>
+    </div>
+</div>
+
+<!-- Chamados Abertos (em andamento) -->
+<div class="form-container">
+    <div class="card-header card-header-danger">
+        <h3 class="card-title">
+            <i class="fas fa-exclamation-triangle"></i>
+            Chamados Abertos Agora
+        </h3>
+        <span class="badge badge-danger" id="badge-abertos-count">0</span>
+    </div>
+
+    <div class="maquinas-paradas-grid" id="chamados-abertos-grid">
+        <div class="loading-row">
+            <i class="fas fa-spinner fa-spin"></i>
+            Carregando chamados abertos...
+        </div>
+    </div>
+</div>
+
+<!-- Bobinadeiras Bloqueadas por Falta de Peças -->
+<div class="form-container" style="border-top: 4px solid #e11d48;">
+    <div class="card-header" style="background: linear-gradient(135deg, #fff1f2, #ffe4e6);">
+        <h3 class="card-title" style="color:#9f1239;">
+            <i class="fas fa-ban"></i>
+            Bloqueadas — Falta de Peças
+            <span class="badge" id="badge-bloqueadas-count" style="background:#e11d48; margin-left:0.5rem;">0</span>
+        </h3>
+        <button class="btn btn-sm" style="background:#e11d48; color:#fff;" onclick="abrirModalBloquear()">
+            <i class="fas fa-plus"></i> Registrar Falta de Peças
+        </button>
+    </div>
+    <div class="maquinas-paradas-grid" id="bloqueios-grid">
+        <div class="no-data-row" style="padding:1.5rem; text-align:center; color:#27ae60;">
+            <i class="fas fa-check-circle"></i> Nenhuma bobinadeira bloqueada.
+        </div>
+    </div>
+</div>
+
+<!-- Filtros e Histórico -->
+<div class="form-container">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-history"></i>
+            Histórico de Chamados
+        </h3>
+    </div>
+
+    <!-- Filtros -->
+    <div class="periodo-filter-bar" style="margin: 1rem;">
+        <div class="periodo-filter-content">
+            <div class="periodo-filter-label">
+                <i class="fas fa-filter"></i>
+                <span>Filtros:</span>
+            </div>
+            <div class="periodo-filter-inputs">
+                <input type="date" id="filtro-data-inicio" class="periodo-input">
+                <span class="periodo-separator">até</span>
+                <input type="date" id="filtro-data-fim" class="periodo-input">
+
+                <select id="filtro-maquina" class="periodo-select">
+                    <option value="">Todas as máquinas</option>
+                    <option value="1">Máquina 1</option>
+                    <option value="2">Máquina 2</option>
+                    <option value="3">Máquina 3</option>
+                    <option value="5">Máquina 5</option>
+                    <option value="6">Máquina 6</option>
+                </select>
+
+                <select id="filtro-lado" class="periodo-select">
+                    <option value="">Todos os lados</option>
+                    <option value="esq">Esquerdo</option>
+                    <option value="dir">Direito</option>
+                </select>
+
+                <select id="filtro-status" class="periodo-select">
+                    <option value="">Todos os status</option>
+                    <option value="em_andamento">Em Andamento</option>
+                    <option value="finalizada">Finalizada</option>
+                </select>
+            </div>
+            <div class="periodo-filter-actions">
+                <button type="button" class="btn-filtro btn-filtro-aplicar" id="btn-aplicar-filtros">
+                    <i class="fas fa-search"></i>
+                    Filtrar
+                </button>
+                <button type="button" class="btn-filtro btn-filtro-limpar" id="btn-limpar-filtros">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabela -->
+    <div class="table-container">
+        <table class="data-table" id="historico-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Máq.</th>
+                    <th>Cód.</th>
+                    <th>Início</th>
+                    <th>Fim</th>
+                    <th>Duração</th>
+                    <th>Status</th>
+                    <th>Técnico</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="historico-tbody">
+                <tr>
+                    <td colspan="12" class="loading-row">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        Carregando...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="table-footer">
+        <div class="table-info">
+            <span id="table-info-text">Carregando...</span>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Finalizar Chamado -->
+<div id="modal-finalizar" class="modal" style="display: none;">
+    <div class="modal-content modal-sm">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-check-circle"></i>
+                Finalizar Chamado
+            </h3>
+            <button class="modal-close" id="btn-fechar-finalizar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p id="finalizar-info" style="margin-bottom:1rem; color:#555; font-weight:600;"></p>
+            <div class="form-group">
+                <label for="finalizar-responsavel">Responsável <span style="color:#dc2626;">*</span></label>
+                <input type="text" id="finalizar-responsavel" placeholder="Nome do responsável pelo atendimento" autocomplete="off" required>
+            </div>
+            <div class="form-group">
+                <label for="finalizar-hora-fim">Hora Fim</label>
+                <input type="datetime-local" id="finalizar-hora-fim">
+            </div>
+            <div class="form-group">
+                <label for="finalizar-observacao">Observação (opcional)</label>
+                <textarea id="finalizar-observacao" rows="2"
+                    placeholder="Descreva o que foi feito, peças trocadas, etc..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="btn-cancelar-finalizar">
+                <i class="fas fa-times"></i> Cancelar
+            </button>
+            <button type="button" class="btn btn-success" id="btn-confirmar-finalizar">
+                <i class="fas fa-check"></i> Finalizar Chamado
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Detalhes -->
+<div id="modal-detalhes" class="modal" style="display: none;">
+    <div class="modal-content modal-md">
+        <div class="modal-header-manutencao-aberto">
+            <h3 class="modal-title">
+                <i class="fas fa-info-circle"></i>
+                Detalhes do Chamado
+            </h3>
+            <button class="modal-close" id="btn-fechar-detalhes">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body" id="detalhes-content"></div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="btn-fechar-detalhes-footer">
+                <i class="fas fa-times"></i> Fechar
+            </button>
+            <button type="button" class="btn btn-danger" id="btn-excluir-detalhes" style="display:none;">
+                <i class="fas fa-trash"></i> Excluir
+            </button>
+            <button type="button" class="btn btn-success" id="btn-finalizar-detalhes" style="display:none;">
+                <i class="fas fa-check"></i> Finalizar Chamado
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Registrar Falta de Peças -->
+<div id="modal-bloquear" class="modal" style="display:none;">
+    <div class="modal-content modal-sm">
+        <div class="modal-header" style="background: linear-gradient(135deg, #fff1f2, #ffe4e6);">
+            <h3 class="modal-title" style="color:#9f1239;">
+                <i class="fas fa-ban"></i> Registrar Falta de Peças
+            </h3>
+            <button class="modal-close" onclick="fecharModalBloquear()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label>Máquina <span style="color:#dc2626;">*</span></label>
+                <select id="bloquear-maquina" class="form-control">
+                    <option value="">Carregando...</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Peças Faltantes <span style="color:#dc2626;">*</span></label>
+                <textarea id="bloquear-motivo" rows="3" class="form-control"
+                    placeholder="Descreva as peças que estão faltando..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Mecânico Responsável <span style="color:#dc2626;">*</span></label>
+                <input type="text" id="bloquear-responsavel" class="form-control"
+                    placeholder="Nome do mecânico" autocomplete="off">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="fecharModalBloquear()">
+                <i class="fas fa-times"></i> Cancelar
+            </button>
+            <button class="btn" style="background:#e11d48; color:#fff;" onclick="confirmarBloqueio()">
+                <i class="fas fa-ban"></i> Bloquear Máquina
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Resolver Bloqueio (peça chegou) -->
+<div id="modal-resolver" class="modal" style="display:none;">
+    <div class="modal-content modal-sm">
+        <div class="modal-header" style="background: linear-gradient(135deg, #f0fdf4, #dcfce7);">
+            <h3 class="modal-title" style="color:#166534;">
+                <i class="fas fa-check-circle"></i> Peça Chegou — Desbloquear
+            </h3>
+            <button class="modal-close" onclick="fecharModalResolver()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <p id="resolver-info" style="margin-bottom:1rem; color:#555; font-weight:600;"></p>
+            <div class="form-group">
+                <label>Mecânico Responsável <span style="color:#dc2626;">*</span></label>
+                <input type="text" id="resolver-responsavel" class="form-control"
+                    placeholder="Nome de quem instalou a peça" autocomplete="off">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="fecharModalResolver()">
+                <i class="fas fa-times"></i> Cancelar
+            </button>
+            <button class="btn btn-success" onclick="confirmarResolucao()">
+                <i class="fas fa-unlock"></i> Desbloquear Máquina
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/historico_bobinadeiras_extrusao.js') }}"></script>
+{% endblock %}
