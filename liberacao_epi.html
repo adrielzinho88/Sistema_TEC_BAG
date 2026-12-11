@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/epi.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-hard-hat"></i>
+        EPI
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-check-circle"></i>
+    <span>Liberação de EPI</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div id="liberacao-epi-page">
+
+<div class="page-header">
+    <h2><i class="fas fa-check-circle"></i> Liberação de EPI</h2>
+    <div class="header-actions">
+        <button class="btn btn-secondary" onclick="carregarSolicitacoes()">
+            <i class="fas fa-sync-alt"></i>
+            Atualizar
+        </button>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="epi-filtros">
+    <label><i class="fas fa-filter"></i> Status:</label>
+    <select id="filtro-status" onchange="carregarSolicitacoes()">
+        <option value="">Todos</option>
+        <option value="Pendente" selected>Pendentes</option>
+        <option value="Liberado">Liberados</option>
+        <option value="Recusado">Recusados</option>
+    </select>
+</div>
+<!-- Filtro de nome do colaborador e ou setor-->
+<div class="epi-filtros">
+    <label><i class="fas fa-user"></i> Colaborador:</label>
+    <input type="text" id="filtro-colaborador" placeholder="Nome do colaborador..." onkeyup="carregarSolicitacoes()">
+
+    <label><i class="fas fa-building"></i> Setor:</label>
+    <input type="text" id="filtro-setor" placeholder="Setor..." onkeyup="carregarSolicitacoes()">
+
+</div>
+
+<!-- Lista de Solicitações -->
+<div class="epi-lista-container">
+    <div class="card-header">
+        <h3><i class="fas fa-list"></i> Solicitações</h3>
+    </div>
+    <div class="epi-lista" id="lista-liberacao">
+        <div class="loading-state">
+            <i class="fas fa-spinner fa-spin"></i>
+            Carregando...
+        </div>
+    </div>
+</div>
+
+</div>
+
+<!-- Modal: Liberar EPI -->
+<div id="modal-liberar" class="epi-modal">
+    <div class="epi-modal-content">
+        <div class="epi-modal-header">
+            <h3><i class="fas fa-check-circle"></i> Liberar Solicitação</h3>
+            <button class="epi-modal-close" onclick="fecharModal('modal-liberar')">&times;</button>
+        </div>
+        <div class="epi-modal-body">
+            <div class="epi-modal-info" id="liberar-info">
+                <!-- Preenchido via JS -->
+            </div>
+
+            <div class="form-group" style="margin-bottom:1rem;">
+                <label style="font-size:1.2rem;font-weight:600;color:#555;display:flex;align-items:center;gap:0.35rem;margin-bottom:0.35rem;">
+                    <i class="fas fa-sticky-note"></i>
+                    Observações da Liberação
+                </label>
+                <textarea id="liberar-obs" rows="3" placeholder="Observações (opcional)..."
+                          style="width:100%;border:1.5px solid #ddd;border-radius:6px;padding:0.5rem 0.75rem;font-size:1.0rem;box-sizing:border-box;resize:vertical;"></textarea>
+            </div>
+
+            <div class="foto-wrapper">
+                <label class="foto-label">
+                    <i class="fas fa-camera"></i>
+                    Foto
+                </label>
+                <input type="file" id="foto-input" accept="image/*" capture="environment"
+                       style="display:none;" onchange="carregarFoto(this)">
+                <div class="foto-preview-box" id="foto-preview-box" onclick="document.getElementById('foto-input').click()">
+                    <div class="foto-placeholder" id="foto-placeholder">
+                        <i class="fas fa-camera"></i>
+                        <span>Toque para tirar foto ou selecionar imagem</span>
+                    </div>
+                    <img id="foto-preview" class="foto-img" style="display:none;" alt="Foto">
+                </div>
+                <div class="foto-acoes">
+                    <button type="button" class="btn-limpar-canvas"
+                            onclick="document.getElementById('foto-input').click()">
+                        <i class="fas fa-camera"></i> Adicionar foto *
+                    </button>
+                    <button type="button" class="btn-limpar-canvas btn-remover-foto"
+                            id="btn-remover-foto" onclick="removerFoto()" style="display:none;">
+                        <i class="fas fa-trash-alt"></i> Remover
+                    </button>
+                </div>
+            </div>
+
+            <div class="termo-wrapper">
+                <label class="termo-title">
+                    <i class="fa-regular fa-newspaper"></i>
+                    Termo de Responsabilidade
+                    <span class="obrigatorio">* obrigatório</span>
+                </label>
+            </div>
+
+            <div class="termo-link-row">
+                <a id="termo-os-link" href="javascript:void(0)" class="termo-link" onclick="abrirTermoPreview(event); return false;">
+                    <i class="fas fa-eye"></i> Visualizar o Termo de Responsabilidade
+                </a>
+            </div>
+
+            <div id="termo-preview-container" class="termo-preview hidden">
+                <div class="termo-preview-header">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="termo-preview-body">
+                    <div class="termo-preview-loading">Clique em "Visualizar o Termo de Responsabilidade" para carregar o conteúdo.</div>
+                </div>
+            </div>
+
+            <div class="termo-checkbox-group">
+                <input type="checkbox" id="termo-concordo" disabled>
+                <label for="termo-concordo">Concordo com os termos e medidas descritos na Ordem de Serviço.</label>
+            </div>
+
+            <div class="assinatura-wrapper">
+                <label>
+                    <i class="fas fa-signature"></i>
+                    Assinatura do Responsável
+                    <span class="obrigatorio">* obrigatória</span>
+                </label>
+                <div class="assinatura-canvas-box" id="canvas-box-liberar">
+                    <span class="placeholder-texto" id="placeholder-liberar">Assine aqui</span>
+                    <canvas id="canvas-liberar" height="140"></canvas>
+                </div>
+                <button type="button" class="btn-limpar-canvas" onclick="limparCanvas('canvas-liberar', 'canvas-box-liberar', 'placeholder-liberar')">
+                    <i class="fas fa-eraser"></i> Limpar assinatura
+                </button>
+            </div>
+        </div>
+        <div class="epi-modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="fecharModal('modal-liberar')">
+                <i class="fas fa-times"></i> Cancelar
+            </button>
+            <button type="button" class="btn btn-success" id="btn-confirmar-liberar" onclick="confirmarLiberar()">
+                <i class="fas fa-check"></i> Confirmar Liberação
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Recusar EPI -->
+<div id="modal-recusar" class="epi-modal">
+    <div class="epi-modal-content">
+        <div class="epi-modal-header recusar">
+            <h3><i class="fas fa-times-circle"></i> Recusar Solicitação</h3>
+            <button class="epi-modal-close" onclick="fecharModal('modal-recusar')">&times;</button>
+        </div>
+        <div class="epi-modal-body">
+            <div class="epi-modal-info" id="recusar-info">
+                <!-- Preenchido via JS -->
+            </div>
+
+            <div class="form-group" style="margin-bottom:1rem;">
+                <label style="font-size:0.85rem;font-weight:600;color:#555;display:flex;align-items:center;gap:0.35rem;margin-bottom:0.35rem;">
+                    <i class="fas fa-sticky-note"></i>
+                    Motivo da Recusa *
+                </label>
+                <textarea id="recusar-obs" rows="3" placeholder="Informe o motivo da recusa..."
+                          style="width:100%;border:1.5px solid #ddd;border-radius:6px;padding:0.5rem 0.75rem;font-size:0.9rem;box-sizing:border-box;resize:vertical;"></textarea>
+            </div>
+        </div>
+        <div class="epi-modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="fecharModal('modal-recusar')">
+                <i class="fas fa-times"></i> Cancelar
+            </button>
+            <button type="button" class="btn btn-danger" id="btn-confirmar-recusar" onclick="confirmarRecusar()">
+                <i class="fas fa-times-circle"></i> Confirmar Recusa
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/liberacao_epi.js') }}"></script>
+{% endblock %}
