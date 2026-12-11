@@ -1,0 +1,779 @@
+{% extends "base.html" %}
+
+{% block title %}Gráficos Extrusão - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="{{ url_for('extrusao.producao_extrusao') }}">
+        <i class="fas fa-layer-group"></i>
+        Extrusão
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-chart-bar"></i>
+    <span>Gráficos</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-left">
+        <h2><i class="fas fa-chart-bar"></i> Gráficos e Indicadores — Extrusão</h2>
+        <div class="header-subtitle">
+            <span id="periodo-label">Carregando...</span>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button class="btn btn-secondary" onclick="window.print()">
+            <i class="fas fa-print"></i>
+            Imprimir
+        </button>
+    </div>
+</div>
+
+<!-- ===== FILTROS ===== -->
+<div class="card mb-3 graficos-filtros-card">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-filter"></i> Filtros</h3>
+    </div>
+    <div class="card-body">
+        <!-- Linha 1: campos -->
+        <div class="graficos-filtros-row">
+            <div class="graficos-filtro-group">
+                <label for="filtro-data-inicio"><i class="fas fa-calendar-alt"></i> Data Início</label>
+                <input type="date" id="filtro-data-inicio" class="form-control" />
+            </div>
+            <div class="graficos-filtro-group">
+                <label for="filtro-data-fim"><i class="fas fa-calendar-check"></i> Data Fim</label>
+                <input type="date" id="filtro-data-fim" class="form-control" />
+            </div>
+            <!-- REMOVIDO O FILTRO DE MÁQUINAS 20/05/26 -->
+             <!-- Alterado o módulo para consumo do setor em geral -->
+            <!--
+            <div class="graficos-filtro-group">
+                <label for="filtro-maquina"><i class="fas fa-industry"></i> Máquina</label>
+                <select id="filtro-maquina" class="form-control">
+                    <option value="">Todas as Máquinas</option>
+                </select>
+            </div> -->
+            <div class="graficos-filtro-group">
+                <label for="filtro-material"><i class="fas fa-box"></i> Material</label>
+                <select id="filtro-material" class="form-control">
+                    <option value="">Todos os Materiais</option>
+                </select>
+            </div>
+        </div>
+        <!-- Linha 2: atalhos (esquerda) + botões (direita) -->
+        <div class="graficos-filtros-actions">
+            <div class="graficos-periodos">
+                <span class="periodos-label">Período rápido:</span>
+                <button class="btn btn-sm btn-periodo" onclick="setPeriodo('hoje')">Hoje</button>
+                <button class="btn btn-sm btn-periodo" onclick="setPeriodo('ontem')">Ontem</button>
+                <button class="btn btn-sm btn-periodo" onclick="setPeriodo('semana')">Esta Semana</button>
+                <button class="btn btn-sm btn-periodo" onclick="setPeriodo('mes')">Este Mês</button>
+                <button class="btn btn-sm btn-periodo" onclick="setPeriodo('mes_anterior')">Mês Anterior</button>
+            </div>
+            <div class="graficos-btns">
+                <button class="btn btn-secondary-ext" onclick="limparFiltros()">
+                    <i class="fas fa-eraser"></i> Limpar
+                </button>
+                <button class="btn btn-primary-ext" onclick="carregarTodos()">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========= CARDS KPI ========= -->
+<div class="stats-grid" id="cards-kpi">
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);">
+                <i class="fas fa-weight-hanging"></i>
+            </div>
+            <div class="stat-title">Total Consumido (KG)</div>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value" id="kpi-total-kg">--</div>
+            <div class="stat-subtitle">Peso total no período</div>
+        </div>
+    </div>
+<!--    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #27AE60 0%, #1E8449 100%);">
+                <i class="fas fa-boxes"></i>
+            </div>
+            <div class="stat-title">Qtd. Total Consumo</div>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value" id="kpi-total-consumo">--</div>
+            <div class="stat-subtitle">Unidades consumidas</div>
+        </div>
+    </div> -->
+    <div class="stat-card" onclick="abrirModalDiasTrabalhados()" style="cursor:pointer;" title="Ver dias por turno">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #F39C12 0%, #D68910 100%);">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-title">Dias Trabalhados</div>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value" id="kpi-dias-trabalhados">--</div>
+            <div class="stat-subtitle">Dias com lançamentos no período <i class="fas fa-info-circle" style="color:#F39C12;"></i></div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #8E44AD 0%, #6C3483 100%);">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="stat-title">Material Mais Consumido</div>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value" id="kpi-top-material" style="font-size:1rem;">--</div>
+            <div class="stat-subtitle" id="kpi-top-material-kg">--</div>
+        </div>
+    </div>
+</div>
+
+<!-- ========= GRÁFICOS — LINHA 1 ========= -->
+<div class="charts-grid-2">
+
+    <!-- Consumo Diário (Linha) -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-chart-line"></i>
+                Consumo Diário (KG)
+            </h3>
+            <!-- 
+            <div class="card-actions">
+                <button class="btn btn-sm btn-outline" onclick="toggleMetricaDiario()" id="btn-metrica-diario" title="Alternar KG / Unidades">
+                    KG
+                </button>
+            </div> 
+            -->
+        </div>
+        <div class="card-body">
+            <div id="loading-diario" class="loading-state" style="display:flex;">
+                <i class="fas fa-spinner fa-spin"></i><p>Carregando...</p>
+            </div>
+            <div id="sem-dados-diario" style="display:none; text-align:center; color:#aaa; padding:2rem;">
+                <i class="fas fa-chart-line fa-2x"></i><p>Sem dados no período</p>
+            </div>
+            <canvas id="chart-diario" style="display:none; max-width: 100%; max-height: 400px;"></canvas>
+        </div>
+    </div>
+
+    <!-- Consumo por Turno (Donut) -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-chart-pie"></i>
+                Consumo por Turno (KG)
+            </h3>
+        </div>
+        <div class="card-body" style="display:flex; align-items:center; justify-content:center;">
+            <div id="loading-turno" class="loading-state" style="display:flex;">
+                <i class="fas fa-spinner fa-spin"></i><p>Carregando...</p>
+            </div>
+            <div id="sem-dados-turno" style="display:none; text-align:center; color:#aaa; padding:2rem;">
+                <i class="fas fa-chart-pie fa-2x"></i><p>Sem dados no período</p>
+            </div>
+            <canvas id="chart-turno" style="max-width: 100%; max-height: 400px;"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- ===== GRÁFICOS — LINHA 2 ===== -->
+<div class="charts-grid-2">
+
+    <!-- Consumo por Material (Barra horizontal) -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-chart-bar"></i>
+                Consumo por Material (KG)
+            </h3>
+            <!--
+            <div class="card-actions">
+                <button class="btn btn-sm btn-outline" onclick="toggleMetricaMaterial()" id="btn-metrica-material" title="Alternar KG / Unidades">
+                    KG
+                </button>
+            </div>
+            -->
+        </div>
+        <div class="card-body">
+            <div id="loading-material" class="loading-state" style="display:flex;">
+                <i class="fas fa-spinner fa-spin"></i><p>Carregando...</p>
+            </div>
+            <div id="sem-dados-material" style="display:none; text-align:center; color:#aaa; padding:2rem;">
+                <i class="fas fa-chart-bar fa-2x"></i><p>Sem dados no período</p>
+            </div>
+            <canvas id="chart-material" style="display:none; max-width: 100%; max-height: 400px;"></canvas>
+        </div>
+    </div>
+    <!-- REMOVIDO O FILTRO DE MÁQUINAS 20/05/26 -->
+    <!-- Alterado o módulo para consumo do setor em geral -->
+    <!-- Consumo por Máquina (Barra)
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-industry"></i>
+                Consumo por Máquina (KG)
+            </h3>
+            <div class="card-actions">
+                <button class="btn btn-sm btn-outline" onclick="toggleMetricaMaquina()" id="btn-metrica-maquina" title="Alternar KG / Unidades">
+                    KG
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div id="loading-maquina" class="loading-state" style="display:flex;">
+                <i class="fas fa-spinner fa-spin"></i><p>Carregando...</p>
+            </div>
+            <div id="sem-dados-maquina" style="display:none; text-align:center; color:#aaa; padding:2rem;">
+                <i class="fas fa-industry fa-2x"></i><p>Sem dados no período</p>
+            </div>
+            <canvas id="chart-maquina" style="display:none; height:400px; width:100%;"></canvas>
+        </div>
+    </div> -->
+</div>
+
+<!-- ===== GRÁFICOS — LINHA 3 ===== -->
+
+{% endblock %}
+
+{% block styles %}
+<style>
+/* Grids de gráficos — desktop: 2 colunas / mobile: 1 coluna */
+.charts-grid-2 {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-direction: column;
+}
+
+/* Filtros */
+.graficos-filtros-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+.graficos-filtro-group {
+    flex: 1;
+    min-width: 160px;
+}
+.graficos-filtros-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+.graficos-periodos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+.graficos-btns {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Modal dias trabalhados — responsivo */
+.modal-dias-wrapper {
+    background: #fff;
+    border-radius: 8px;
+    width: min(900px, 95vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+}
+
+@media (max-width: 768px) {
+    .charts-grid-2 {
+        flex-direction: column;
+    }
+    .stats-grid {
+        grid-template-columns: 1fr 1fr !important;
+    }
+    .graficos-filtros-actions {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .graficos-btns {
+        width: 100%;
+        justify-content: flex-end;
+    }
+    .periodos-label {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .btn-periodo {
+        font-size: 0.75rem;
+        padding: 0.2rem 0.5rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<!-- Modal Dias Trabalhados -->
+<div id="modal-dias-trabalhados" style="display:none; position:fixed; z-index:9999; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); align-items:center; justify-content:center;">
+    <div class="modal-dias-wrapper">
+        <div style="padding:1.2rem 1.5rem; border-bottom:1px solid #eee; display:flex; align-items:center; justify-content:space-between;">
+            <h3 style="margin:0; font-size:1.1rem;"><i class="fas fa-calendar-check" style="color:#F39C12; margin-right:8px;"></i>Dias Trabalhados por Turno</h3>
+            <button onclick="fecharModalDiasTrabalhados()" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:#fc0808;">&times;</button>
+        </div>
+        <div id="modal-dias-corpo" style="padding:1.2rem 1.5rem;">
+            <div style="text-align:center; padding:2rem; color:#aaa;"><i class="fas fa-spinner fa-spin fa-2x"></i></div>
+        </div>
+    </div>
+</div>
+<script>
+// ===================== Estado Global =====================
+const CORES = [
+    '#4A90E2','#27AE60','#F39C12','#8E44AD','#E74C3C',
+    '#1ABC9C','#2ECC71','#3498DB','#9B59B6','#F1C40F',
+    '#E67E22','#16A085','#2980B9','#8E44AD','#C0392B'
+];
+
+let dadosMaterial   = null;
+let dadosMaquina    = null;
+let dadosDiario     = null;
+let dadosTurno      = null;
+
+let metricaMaterial = 'kg';   // 'kg' ou 'consumo'
+let metricaMaquina  = 'kg';
+let metricaDiario   = 'kg';
+
+let chartMaterial = null;
+let chartMaquina  = null;
+let chartDiario   = null;
+let chartTurno    = null;
+
+// ===================== Inicialização =====================
+document.addEventListener('DOMContentLoaded', () => {
+    inicializarDatas();
+    // carregarMaquinas();
+    carregarMateriais();
+    carregarTodos();
+});
+
+function inicializarDatas() {
+    const hoje = new Date();
+    const primeiroDia = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+    document.getElementById('filtro-data-inicio').value = toInputDate(primeiroDia);
+    document.getElementById('filtro-data-fim').value    = toInputDate(hoje);
+}
+
+function toInputDate(d) {
+    return d.toISOString().split('T')[0];
+}
+
+function setPeriodo(tipo) {
+    const hoje = new Date();
+    let ini, fim;
+    switch (tipo) {
+        case 'hoje':
+            ini = fim = toInputDate(hoje); break;
+        case 'ontem': {
+            const on = new Date(hoje); on.setDate(on.getDate() - 1);
+            ini = fim = toInputDate(on); break;
+        }
+        case 'semana': {
+            const dom = new Date(hoje); dom.setDate(hoje.getDate() - hoje.getDay());
+            ini = toInputDate(dom); fim = toInputDate(hoje); break;
+        }
+        case 'mes':
+            ini = toInputDate(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
+            fim = toInputDate(hoje); break;
+        case 'mes_anterior': {
+            const m = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
+            const mfim = new Date(hoje.getFullYear(), hoje.getMonth(), 0);
+            ini = toInputDate(m); fim = toInputDate(mfim); break;
+        }
+        default: return;
+    }
+    document.getElementById('filtro-data-inicio').value = ini;
+    document.getElementById('filtro-data-fim').value    = fim;
+    carregarTodos();
+}
+
+function limparFiltros() {
+    inicializarDatas();
+    document.getElementById('filtro-material').value = '';
+    carregarTodos();
+}
+
+function getFiltros() {
+    return {
+        data_inicio:  document.getElementById('filtro-data-inicio').value,
+        data_fim:     document.getElementById('filtro-data-fim').value,
+        material_id:  document.getElementById('filtro-material').value
+    };
+}
+
+function buildQS(extras) {
+    const f = getFiltros();
+    const p = new URLSearchParams();
+    if (f.data_inicio)  p.set('data_inicio',  f.data_inicio);
+    if (f.data_fim)     p.set('data_fim',     f.data_fim);
+    if (f.material_id)  p.set('material_id',  f.material_id);
+    if (extras) Object.entries(extras).forEach(([k,v]) => v && p.set(k, v));
+    return p.toString();
+}
+
+function atualizarPeriodoLabel() {
+    const f = getFiltros();
+    const ini = f.data_inicio ? formatarData(f.data_inicio) : '?';
+    const fim = f.data_fim    ? formatarData(f.data_fim)    : '?';
+    document.getElementById('periodo-label').textContent = `Período: ${ini} a ${fim}`;
+}
+
+function formatarData(s) {
+    if (!s) return '';
+    const [y,m,d] = s.split('-');
+    return `${d}/${m}/${y}`;
+}
+
+// ===================== Carga de Máquinas
+// async function carregarMaquinas() {
+//     try {
+//         const r = await fetch('/api/extrusao/maquinas');
+//         const j = await r.json();
+//         if (!j.success) return;
+//         const sel = document.getElementById('filtro-maquina');
+//         j.data.forEach(maq => {
+//             const opt = document.createElement('option');
+//             opt.value = maq.id;
+//             opt.textContent = maq.nome;
+//             sel.appendChild(opt);
+//         });
+//     } catch(e) { console.error('Erro ao carregar máquinas:', e); }
+//} 
+
+// ===================== Carga de Materiais =====================
+async function carregarMateriais() {
+    try {
+        const r = await fetch('/api/extrusao/materiais');
+        const j = await r.json();
+        if (!j.success) return;
+        const sel = document.getElementById('filtro-material');
+        j.data.forEach(mat => {
+            const opt = document.createElement('option');
+            opt.value = mat.id;
+            opt.textContent = mat.nome;
+            sel.appendChild(opt);
+        });
+    } catch(e) { console.error('Erro ao carregar materiais:', e); }
+}
+
+// ===================== Carregar Todos =====================
+async function carregarTodos() {
+    atualizarPeriodoLabel();
+    await Promise.all([
+        carregarResumo(),
+        carregarConsumoDiario(),
+        carregarConsumoTurno(),
+        carregarConsumoMaterial(),
+    //    carregarConsumoMaquina()
+    ]);
+}
+
+// ===================== KPIs =====================
+async function carregarResumo() {
+    try {
+        const [r1, r2] = await Promise.all([
+            fetch(`/api/extrusao/graficos/resumo?${buildQS()}`),
+            fetch(`/api/extrusao/graficos/dias-trabalhados?${buildQS()}`)
+        ]);
+        const j1 = await r1.json();
+        const j2 = await r2.json();
+        if (j1.success) {
+            const d = j1.data;
+            document.getElementById('kpi-total-kg').textContent        = formatNum(d.total_kg) + ' kg';
+            document.getElementById('kpi-top-material').textContent    = d.top_material_nome || '--';
+            document.getElementById('kpi-top-material-kg').textContent = d.top_material_kg ? formatNum(d.top_material_kg) + ' kg' : '--';
+        }
+        if (j2.success) {
+            document.getElementById('kpi-dias-trabalhados').textContent = j2.data.total_dias;
+        }
+    } catch(e) { console.error('Erro resumo:', e); }
+}
+
+// ===================== Modal Dias Trabalhados =====================
+async function abrirModalDiasTrabalhados() {
+    const modal = document.getElementById('modal-dias-trabalhados');
+    modal.style.display = 'flex';
+    const corpo = document.getElementById('modal-dias-corpo');
+    corpo.innerHTML = '<div style="text-align:center; padding:2rem; color:#aaa;"><i class="fas fa-spinner fa-spin fa-2x"></i></div>';
+    try {
+        const r = await fetch(`/api/extrusao/graficos/dias-trabalhados?${buildQS()}`);
+        const j = await r.json();
+        if (!j.success || !j.data.turnos.length) {
+            corpo.innerHTML = '<p style="text-align:center; color:#aaa; padding:1.5rem;">Sem dados no período selecionado.</p>';
+            return;
+        }
+        const { total_dias, turnos } = j.data;
+        let html = `<p style="margin-bottom:1rem; font-weight:600; color:#555;">Total: <span style="color:#F39C12; font-size:1.1rem;">${total_dias}</span> dias com lançamentos</p>`;
+        turnos.forEach(t => {
+            html += `<div style="margin-bottom:1rem; border:1px solid #eee; border-radius:6px; overflow:hidden;">
+                <div style="background:#F39C12; color:#fff; padding:0.5rem 1rem; font-weight:600; display:flex; justify-content:space-between; align-items:center;">
+                    <span><i class="fas fa-clock" style="margin-right:6px;"></i>${t.turno || 'Sem turno'}</span>
+                    <span class="badge" style="background:rgba(255,255,255,0.3); padding:2px 8px; border-radius:12px;">${t.total} dia${t.total !== 1 ? 's' : ''}</span>
+                </div>
+                <div style="padding:0.6rem 1rem; display:flex; flex-wrap:wrap; gap:6px;">
+                    ${t.dias.map(d => `<span style="background:#FEF9E7; border:1px solid #F9E79F; border-radius:4px; padding:2px 8px; font-size:0.85rem;">${d}</span>`).join('')}
+                </div>
+            </div>`;
+        });
+        corpo.innerHTML = html;
+    } catch(e) {
+        corpo.innerHTML = '<p style="text-align:center; color:#e74c3c;">Erro ao carregar dados.</p>';
+    }
+}
+
+// Fechar modal
+function fecharModalDiasTrabalhados() {
+    document.getElementById('modal-dias-trabalhados').style.display = 'none';
+}
+
+// Fechar modal clicando fora
+document.getElementById('modal-dias-trabalhados').addEventListener('click', function(e) {
+    if (e.target === this) fecharModalDiasTrabalhados();
+});
+
+// Fechar modal com ESC
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') fecharModalDiasTrabalhados();
+});
+
+function formatNum(v) {
+    if (v == null) return '--';
+    return Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+// ===================== Consumo Diário (Linha) =====================
+async function carregarConsumoDiario() {
+    mostrarLoading('diario');
+    try {
+        const r = await fetch(`/api/extrusao/graficos/consumo-diario?${buildQS()}`);
+        const j = await r.json();
+        if (!j.success) { semDados('diario'); return; }
+        dadosDiario = j.data;
+        renderizarDiario();
+    } catch(e) { semDados('diario'); console.error(e); }
+}
+
+function renderizarDiario() {
+    const d = dadosDiario;
+    if (!d || !d.labels.length) { semDados('diario'); return; }
+    const valores = metricaDiario === 'kg' ? d.valores_kg : d.valores_consumo;
+    const label   = metricaDiario === 'kg' ? 'Consumo (KG)' : 'Consumo (Unid.)';
+
+    esconderLoading('diario');
+    const canvas = document.getElementById('chart-diario');
+    canvas.style.display = 'block';
+
+    if (chartDiario) chartDiario.destroy();
+    chartDiario = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: d.labels,
+            datasets: [{
+                label,
+                data: valores,
+                borderColor: '#4A90E2',
+                backgroundColor: 'rgba(74,144,226,0.12)',
+                tension: 0.3,
+                fill: true,
+                pointBackgroundColor: '#4A90E2',
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${formatNum(ctx.parsed.y)}` } } },
+            scales: {
+                y: { beginAtZero: true, ticks: { callback: v => formatNum(v) } }
+            }
+        }
+    });
+}
+
+function toggleMetricaDiario() {
+    metricaDiario = metricaDiario === 'kg' ? 'consumo' : 'kg';
+    document.getElementById('btn-metrica-diario').textContent = metricaDiario === 'kg' ? 'KG' : 'Unid.';
+    renderizarDiario();
+}
+
+// ===================== Consumo por Turno (Donut) =====================
+async function carregarConsumoTurno() {
+    mostrarLoading('turno');
+    try {
+        const r = await fetch(`/api/extrusao/graficos/consumo-por-turno?${buildQS()}`);
+        const j = await r.json();
+        if (!j.success) { semDados('turno'); return; }
+        dadosTurno = j.data;
+        renderizarTurno();
+    } catch(e) { semDados('turno'); console.error(e); }
+}
+
+function renderizarTurno() {
+    const d = dadosTurno;
+    if (!d || !d.labels.length) { semDados('turno'); return; }
+    esconderLoading('turno');
+    const canvas = document.getElementById('chart-turno');
+    canvas.style.display = 'block';
+
+    if (chartTurno) chartTurno.destroy();
+    chartTurno = new Chart(canvas.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+            labels: d.labels,
+            datasets: [{
+                data: d.valores_kg,
+                backgroundColor: CORES.slice(0, d.labels.length),
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'bottom' },
+                tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${formatNum(ctx.parsed)} kg` } }
+            }
+        }
+    });
+}
+
+// ===================== Consumo por Material (Barra Horizontal) =====================
+async function carregarConsumoMaterial() {
+    mostrarLoading('material');
+    try {
+        const r = await fetch(`/api/extrusao/graficos/consumo-por-material?${buildQS()}`);
+        const j = await r.json();
+        if (!j.success) { semDados('material'); return; }
+        dadosMaterial = j.data;
+        renderizarMaterial();
+    } catch(e) { semDados('material'); console.error(e); }
+}
+
+function renderizarMaterial() {
+    const d = dadosMaterial;
+    if (!d || !d.labels.length) { semDados('material'); return; }
+    const valores = metricaMaterial === 'kg' ? d.valores_kg : d.valores_consumo;
+    const label   = metricaMaterial === 'kg' ? 'KG' : 'Unidades';
+
+    esconderLoading('material');
+    const canvas = document.getElementById('chart-material');
+    canvas.style.display = 'block';
+
+    if (chartMaterial) chartMaterial.destroy();
+    chartMaterial = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: d.labels,
+            datasets: [{
+                label,
+                data: valores,
+                backgroundColor: CORES.slice(0, d.labels.length),
+                borderRadius: 4
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${formatNum(ctx.parsed.x)} ${label}` } } },
+            scales: { x: { beginAtZero: true, ticks: { callback: v => formatNum(v) } } }
+        }
+    });
+}
+
+function toggleMetricaMaterial() {
+    metricaMaterial = metricaMaterial === 'kg' ? 'consumo' : 'kg';
+    document.getElementById('btn-metrica-material').textContent = metricaMaterial === 'kg' ? 'KG' : 'Unid.';
+    renderizarMaterial();
+}
+
+// ===================== Consumo por Máquina (Barra) =====================
+// async function carregarConsumoMaquina() {
+//    mostrarLoading('maquina');
+//    try {
+//        const r = await fetch(`/api/extrusao/graficos/consumo-por-maquina?${buildQS()}`);
+//        const j = await r.json();
+//        if (!j.success) { semDados('maquina'); return; }
+//        dadosMaquina = j.data;
+//        renderizarMaquina();
+//    } catch(e) { semDados('maquina'); console.error(e); }
+// }
+
+// function renderizarMaquina() {
+//    const d = dadosMaquina;
+//    if (!d || !d.labels.length) { semDados('maquina'); return; }
+//    const valores = metricaMaquina === 'kg' ? d.valores_kg : d.valores_consumo;
+//    const label   = metricaMaquina === 'kg' ? 'KG' : 'Unidades';
+
+//     esconderLoading('maquina');
+//    const canvas = document.getElementById('chart-maquina');
+//    canvas.style.display = 'block';
+
+//    if (chartMaquina) chartMaquina.destroy();
+//    chartMaquina = new Chart(canvas.getContext('2d'), {
+//        type: 'bar',
+//        data: {
+//            labels: d.labels,
+//            datasets: [{
+//                label,
+//                data: valores,
+//                backgroundColor: CORES.slice(0, d.labels.length),
+//                borderRadius: 4
+//            }]
+//        },
+//        options: {
+//            responsive: true,
+//            maintainAspectRatio: true,
+//            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${formatNum(ctx.parsed.y)} ${label}` } } },
+//            scales: { y: { beginAtZero: true, ticks: { callback: v => formatNum(v) } } }
+//        }
+//    });
+// }
+
+function toggleMetricaMaquina() {
+    metricaMaquina = metricaMaquina === 'kg' ? 'consumo' : 'kg';
+    document.getElementById('btn-metrica-maquina').textContent = metricaMaquina === 'kg' ? 'KG' : 'Unid.';
+    renderizarMaquina();
+}
+
+// ===================== Helpers de UI =====================
+function mostrarLoading(id) {
+    document.getElementById(`loading-${id}`).style.display = 'flex';
+    document.getElementById(`sem-dados-${id}`).style.display = 'none';
+    document.getElementById(`chart-${id}`).style.display = 'none';
+}
+
+function esconderLoading(id) {
+    document.getElementById(`loading-${id}`).style.display = 'none';
+    document.getElementById(`sem-dados-${id}`).style.display = 'none';
+}
+
+function semDados(id) {
+    document.getElementById(`loading-${id}`).style.display = 'none';
+    document.getElementById(`sem-dados-${id}`).style.display = 'block';
+    document.getElementById(`chart-${id}`).style.display = 'none';
+}
+</script>
+{% endblock %}
