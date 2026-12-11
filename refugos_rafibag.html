@@ -1,0 +1,379 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-industry"></i>
+        RAFIBAG
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-exclamation-triangle"></i>
+    <span>Refugos Corte</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-exclamation-triangle"></i> Refugos Célula de Corte</h2>
+    <div class="header-actions">
+        <button class="btn btn-primary" onclick="abrirModalRefugo()">
+            <i class="fas fa-plus"></i>
+            Novo Refugo
+        </button>
+        <button class="btn btn-secondary" onclick="exportarRefugos()">
+            <i class="fas fa-download"></i>
+            Exportar
+        </button>
+    </div>
+</div>
+
+<!-- Estatísticas -->
+<div class="dashboard-cards">
+    <div class="dashboard-card">
+        <div class="card-icon error">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="stat-total-refugos">0</h3>
+            <p>Total de Refugos</p>
+        </div>
+    </div>
+    <div class="dashboard-card">
+        <div class="card-icon info">
+            <i class="fas fa-weight"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="stat-total-kg">0 kg</h3>
+            <p>Total Peso (kg)</p>
+        </div>
+    </div>
+    <div class="dashboard-card">
+        <div class="card-icon warning">
+            <i class="fas fa-percent"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="stat-media-kg">0 kg</h3>
+            <p>Média por Refugo</p>
+        </div>
+    </div>
+    <div class="dashboard-card">
+        <div class="card-icon primary">
+            <i class="fas fa-calendar-day"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="stat-hoje">0 kg</h3>
+            <p>Hoje</p>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-filter"></i>
+            Filtros
+        </h3>
+        <div class="card-actions">
+            <select id="filtro-periodo" class="form-control" onchange="aplicarFiltros()">
+                <option value="hoje">Hoje</option>
+                <option value="semana" selected>Esta Semana</option>
+                <option value="mes">Este Mês</option>
+                <option value="todos">Todos</option>
+            </select>
+            <select id="filtro-maquina" class="form-control" onchange="aplicarFiltros()">
+                <option value="">Todas Máquinas</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Refugos -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-list"></i>
+            Refugos Registrados
+        </h3>
+    </div>
+    <div class="card-content">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Máquina</th>
+                        <th>Tipo</th>
+                        <th>Turno</th>
+                        <th>Peso (kg)</th>
+                        <th>Observações</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="refugos-tbody">
+                    <!-- Refugos serão carregados aqui -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Lançamento -->
+<div id="modal-refugo" class="modal">
+    <div class="modal-content modal-medium">
+        <div class="modal-header">
+            <h3>
+                <i class="fas fa-plus-circle"></i>
+                <span id="modal-title">Novo Refugo</span>
+            </h3>
+            <button class="modal-close" onclick="fecharModalRefugo()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="refugo-form">
+                <input type="hidden" id="refugo-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="refugo-data">
+                            <i class="fas fa-calendar"></i>
+                            Data *
+                        </label>
+                        <input type="date" id="refugo-data" name="data_refugo" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="refugo-maquina">
+                            <i class="fas fa-industry"></i>
+                            Máquina *
+                        </label>
+                        <select id="refugo-maquina" name="maquina_id" required onchange="atualizarTiposRefugo()">
+                            <option value="">Selecione a máquina</option>
+                            <!-- As opções serão carregadas dinamicamente via JavaScript -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row" id="container-tipo-refugo" style="display: none;">
+                    <div class="form-group">
+                        <label for="refugo-tipo">
+                            <i class="fas fa-tags"></i>
+                            Tipo de Refugo *
+                        </label>
+                        <select id="refugo-tipo" name="tipo_refugo">
+                            <option value="">Selecione o tipo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>
+                            <i class="fas fa-clock"></i>
+                            Turno
+                        </label>
+                        <input type="text" value="Horário Comercial" readonly class="form-control-readonly">
+                        <input type="hidden" id="refugo-turno" name="turno" value="Horário Comercial">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="refugo-peso-kg">
+                            <i class="fas fa-weight"></i>
+                            Peso (kg) *
+                        </label>
+                        <input type="number" id="refugo-peso-kg" name="peso_kg" 
+                               min="0" step="0.01" placeholder="Ex: 25.5" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="refugo-descricao">
+                            <i class="fas fa-comment"></i>
+                            Observações
+                        </label>
+                        <textarea id="refugo-descricao" name="descricao" rows="3"
+                                  placeholder="Observações sobre o refugo (opcional)"></textarea>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="fecharModalRefugo()">
+                <i class="fas fa-times"></i>
+                Cancelar
+            </button>
+            <button type="button" class="btn btn-primary" onclick="salvarRefugo()">
+                <i class="fas fa-save"></i>
+                <span id="btn-salvar-text">Salvar</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+.table thead {
+    background: #f8f9fa;
+}
+
+.table th {
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+.refugo-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-icon {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.9rem;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    animation: fadeIn 0.3s ease;
+}
+
+.modal.active {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    width: 100%;
+    max-width: 800px;
+    max-height: 900px;
+    overflow-y: auto;
+    animation: slideDown 0.3s ease;
+}
+
+.modal-medium {
+    max-width: 600px;
+}
+
+.modal-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: var(--primary-color);
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--error-color);
+    cursor: pointer;
+    padding: 0.5rem;
+    line-height: 1;
+    transition: color 0.2s;
+}
+
+.modal-close:hover {
+    color: var(--error-color);
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.status-success {
+    background: #d4edda;
+    color: #155724;
+}
+</style>
+
+<script src="{{ url_for('static', filename='js/refugos_rafibag.js') }}"></script>
+{% endblock %}
