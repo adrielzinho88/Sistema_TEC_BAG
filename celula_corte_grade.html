@@ -1,0 +1,635 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-cut"></i>
+        RAFIBAG
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-clipboard-list"></i>
+    <span>Produção Célula Corte</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<style>
+/* Estilos do Modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1055;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    outline: 0;
+}
+
+.modal.show {
+    display: block;
+}
+
+.modal-dialog {
+    position: relative;
+    width: auto;
+    margin: 0.5rem;
+    pointer-events: none;
+    transform: translate(0, 0);
+    z-index: 1;
+}
+
+@media (min-width: 576px) {
+    .modal-dialog {
+        max-width: 500px;
+        margin: 1.75rem auto;
+    }
+}
+
+.modal-dialog.modal-lg {
+    max-width: 800px;
+}
+
+.modal-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    pointer-events: auto;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid rgba(0,0,0,.2);
+    border-radius: 0.3rem;
+    outline: 0;
+    box-shadow: 0 5px 15px rgba(0,0,0,.5);
+}
+
+.modal-content input,
+.modal-content select,
+.modal-content textarea,
+.modal-content button {
+    pointer-events: auto !important;
+    cursor: auto;
+}
+
+.modal-content input:not([disabled]),
+.modal-content select:not([disabled]),
+.modal-content textarea:not([disabled]) {
+    cursor: text !important;
+}
+
+.modal-content button {
+    cursor: pointer !important;
+}
+
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1050;
+    width: 100vw;
+    height: 100vh;
+    background-color: #000;
+    pointer-events: none;
+}
+
+.modal-backdrop.show {
+    opacity: 0.5;
+}
+
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 1rem;
+    border-bottom: 1px solid #dee2e6;
+    border-top-left-radius: calc(0.3rem - 1px);
+    border-top-right-radius: calc(0.3rem - 1px);
+}
+
+.modal-title {
+    margin-bottom: 0;
+    line-height: 1.5;
+    font-size: 1.25rem;
+    font-weight: 500;
+}
+
+.modal-body {
+    position: relative;
+    flex: 1 1 auto;
+    padding: 1rem;
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+}
+
+.modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0.75rem;
+    border-top: 1px solid #dee2e6;
+    gap: 0.5rem;
+}
+
+.close {
+    float: right;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #000;
+    text-shadow: 0 1px 0 #fff;
+    opacity: 0.5;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+.close:hover {
+    opacity: 0.75;
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
+/* Estilos do Formulário */
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-right: -15px;
+    margin-left: -15px;
+    gap: 10px;
+}
+
+.col-md-4,
+.col-md-6,
+.col-md-8 {
+    position: relative;
+    width: 100%;
+    padding-right: 15px;
+    padding-left: 15px;
+}
+
+.col-md-4 {
+    flex: 0 0 33.333333%;
+    max-width: 33.333333%;
+}
+
+.col-md-6 {
+    flex: 0 0 48%;
+    max-width: 48%;
+}
+
+.col-md-8 {
+    flex: 0 0 66.666667%;
+    max-width: 66.666667%;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.form-control {
+    display: block;
+    width: 100%;
+    padding: 0.575rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #495057;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #ced4da;
+    border-radius: 0.25rem;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    font-family: inherit;
+}
+
+.form-control:focus {
+    color: #495057;
+    background-color: #fff;
+    border-color: #80bdff;
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.form-control:disabled {
+    background-color: #e9ecef;
+    opacity: 1;
+}
+
+select.form-control {
+    cursor: pointer;
+}
+
+select.form-control:disabled {
+    cursor: not-allowed;
+}
+
+textarea.form-control {
+    resize: vertical;
+}
+
+/* Estilos dos Botões */
+.btn {
+    display: inline-block;
+    font-weight: 400;
+    text-align: center;
+    vertical-align: middle;
+    user-select: none;
+    border: 1px solid transparent;
+    padding: 0.375rem 0.75rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    border-radius: 0.25rem;
+    transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    cursor: pointer;
+}
+
+.btn:hover {
+    opacity: 0.9;
+}
+
+.btn:focus {
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.btn-primary {
+    color: #fff;
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.btn-secondary {
+    color: #fff;
+    background-color: #6c757d;
+    border-color: #6c757d;
+}
+
+.btn-danger {
+    color: #fff;
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+
+.btn-success {
+    color: #fff;
+    background-color: #28a745;
+    border-color: #28a745;
+}
+
+.btn-warning {
+    color: #212529;
+    background-color: #ffc107;
+    border-color: #ffc107;
+}
+
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    border-radius: 0.2rem;
+}
+
+.grade-producao {
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+.grade-producao table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.grade-producao th {
+    background: #2c3e50;
+    color: white;
+    padding: 12px 8px;
+    text-align: center;
+    font-weight: 600;
+    border: 1px solid #34495e;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.grade-producao td {
+    padding: 8px;
+    border: 1px solid #ddd;
+    text-align: center;
+    min-width: 120px;
+    position: relative;
+}
+
+.grade-producao .horario-col {
+    background: #ecf0f1;
+    font-weight: 600;
+    text-align: center;
+    width: 100px;
+    white-space: nowrap;
+}
+
+.grade-producao .total-row {
+    background: #3498db;
+    color: white;
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+.grade-producao .total-row td {
+    border-color: #2980b9;
+}
+
+.celula-vazia {
+    background: #f8f9fa;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.celula-vazia:hover {
+    background: #e9ecef;
+}
+
+.celula-preenchida {
+    background: #d4edda;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.celula-preenchida:hover {
+    background: #c3e6cb;
+}
+
+.valor-producao {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #155724;
+    display: block;
+}
+
+.operador-nome {
+    font-size: 0.85em;
+    color: #666;
+    display: block;
+    margin-top: 4px;
+}
+
+.btn-editar-celula {
+    display: none;
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    padding: 2px 6px;
+    font-size: 0.8em;
+}
+
+.celula-preenchida:hover .btn-editar-celula {
+    display: inline-block;
+}
+
+.filtros-top {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+.filtros-top .form-row {
+    display: flex;
+    gap: 15px;
+    align-items: end;
+}
+
+.filtros-top .form-group {
+    flex: 1;
+    min-width: 200px;
+}
+
+.filtros-top label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.filtros-top input, .filtros-top select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.filtros-top button {
+    padding: 8px 20px;
+    height: fit-content;
+}
+</style>
+
+<div class="page-header">
+    <h2><i class="fas fa-clipboard-list"></i> Produção Célula Corte</h2>
+    <div class="form-group">
+            <button type="button" class="btn btn-success" onclick="exportarParaExcel()">
+                <i class="fas fa-file-excel"></i> Exportar Excel
+            </button>
+        </div>
+</div>
+
+<div class="filtros-top">
+    <div class="form-row">
+        <div class="form-group">
+            <label for="filtro-data">
+                <i class="fas fa-calendar"></i> Data
+            </label>
+            <input type="date" id="filtro-data" value="">
+        </div>
+        <div class="form-group">
+            <label for="filtro-turno">
+                <i class="fas fa-clock"></i> Turno
+            </label>
+            <select id="filtro-turno">
+                <option value="">Todos os turnos</option>
+                <option value="Turno A">Turno A</option>
+                <option value="Turno B">Turno B</option>
+                <option value="Turno C">Turno C</option>
+                <option value="Horário Comercial" selected>Horário Comercial</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <button type="button" class="btn btn-primary" onclick="carregarGrade()">
+                <i class="fas fa-search"></i> Buscar
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="grade-producao">
+    <table id="tabela-grade">
+        <thead>
+            <tr>
+                <th colspan="4" id="header-data-titulo">Carregando...</th>
+            </tr>
+            <tr id="header-maquinas">
+                <th>Horario</th>
+                <!-- Máquinas serão inseridas dinamicamente -->
+            </tr>
+        </thead>
+        <tbody id="corpo-grade">
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 40px;">
+                    <i class="fas fa-spinner fa-spin fa-2x"></i>
+                    <p style="margin-top: 10px;">Selecione uma data e clique em Buscar</p>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal Novo/Editar Lançamento -->
+<div class="modal fade" id="modalLancamento" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Lançamento de Produção</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="form-lancamento">
+                    <input type="hidden" id="lancamento-id">
+                    <input type="hidden" id="lanc-maquina">
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Data</label>
+                                <input type="date" class="form-control" id="lanc-data" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Turno</label>
+                                <select class="form-control" id="lanc-turno" required>
+                                    <option value="Turno A">Turno A</option>
+                                    <option value="Turno B">Turno B</option>
+                                    <option value="Turno C">Turno C</option>
+                                    <option value="Horário Comercial">Horário Comercial</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Horário</label>
+                                <select class="form-control" id="lanc-horario" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="08:00|09:00">08:00 - 09:00</option>
+                                    <option value="09:00|10:00">09:00 - 10:00</option>
+                                    <option value="10:00|11:00">10:00 - 11:00</option>
+                                    <option value="11:00|12:00">11:00 - 12:00</option>
+                                    <option value="12:00|13:00">12:00 - 13:00</option>
+                                    <option value="13:00|14:00">13:00 - 14:00</option>
+                                    <option value="14:00|15:00">14:00 - 15:00</option>
+                                    <option value="15:00|16:00">15:00 - 16:00</option>
+                                    <option value="16:00|17:00">16:00 - 17:00</option>
+                                    <option value="17:00|17:48">17:00 - 17:48</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <label>Operador 1</label>
+                                <select class="form-control" id="lanc-funcionario" required>
+                                    <option value="">Carregando...</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label>Quantidade Produzida</label>
+                                <input type="number" class="form-control" id="lanc-quantidade" 
+                                       step="1" min="0" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Operadores adicionais (apenas para IMP 01, IMP 02, MAQ 01) -->
+                    <div id="operadores-adicionais" style="display: none;">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Operador 2</label>
+                                    <select class="form-control" id="lanc-funcionario2">
+                                        <option value="">Selecione (opcional)...</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>Operador 3</label>
+                                    <select class="form-control" id="lanc-funcionario3">
+                                        <option value="">Selecione (opcional)...</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Tipo de Produto</label>
+                                <input type="text" class="form-control" id="lanc-tipo-produto">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Lote</label>
+                                <input type="text" class="form-control" id="lanc-lote">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Observações</label>
+                        <textarea class="form-control" id="lanc-observacoes" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" id="btn-deletar-lancamento" style="display:none;">
+                    <i class="fas fa-trash"></i> Deletar
+                </button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="salvarLancamento()">
+                    <i class="fas fa-save"></i> Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/celula-corte-grade.js') }}"></script>
+{% endblock %}
