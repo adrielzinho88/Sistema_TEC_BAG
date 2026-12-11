@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-users-cog"></i>
+        Configuração
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-user-shield"></i>
+    <span>Usuários</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-user-shield"></i> Usuários do App</h2>
+    <div class="header-actions">
+        <button class="btn btn-primary" onclick="openUserModal()">
+            <i class="fas fa-plus"></i>
+            Novo Usuário
+        </button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-users"></i>
+            Lista de Usuários
+        </h3>
+        <div class="filter-group">
+        <label for="filter-ativo"><i class="fas fa-toggle-on"></i> Status:</label>
+        <select id="filter-ativo" onchange="applyFilters()">
+            <option value="all" selected>Todos</option>
+            <option value="true">Ativos</option>
+            <option value="false">Inativos</option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label for="filter-admin"><i class="fas fa-shield-alt"></i> Perfil:</label>
+        <select id="filter-admin" onchange="applyFilters()">
+            <option value="all" selected>Todos</option>
+            <option value="true">Administradores</option>
+            <option value="false">Usuários</option>
+        </select>
+    </div>
+    <label for="search-username"><i class="fas fa-search"></i> Busca por nome:</label>
+    <div class="filter-group" style="flex-grow: 1; text-align: right;">
+        <input type="text" id="search-username" placeholder="Pesquisar por username..." oninput="applyFilters()">
+    </div>
+</div>
+    </div>
+    <div class="card-content">
+        <div id="users-list" class="records-list">
+            <!-- Usuários serão carregados aqui -->
+        </div>
+    </div>
+
+<!-- Modal Usuário -->
+<div id="modal-usuario" class="modal">
+    <div class="modal-content modal-xl">
+        <div class="modal-header">
+            <h3 id="modal-usuario-titulo">
+                <i class="fas fa-user-plus"></i>
+                Novo Usuário
+            </h3>
+            <button class="modal-close" onclick="closeUserModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="user-form">
+                <!-- Dados básicos -->
+                <div class="user-modal-section-title">
+                    <i class="fas fa-id-card"></i> Dados do Usuário
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="user-username"><i class="fas fa-user"></i> Username *</label>
+                        <input type="text" id="user-username" name="username" placeholder="Login do usuário" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-email"><i class="fas fa-envelope"></i> Email</label>
+                        <input type="email" id="user-email" name="email" placeholder="email@exemplo.com">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="user-nome-completo"><i class="fas fa-id-badge"></i> Nome Completo</label>
+                        <input type="text" id="user-nome-completo" name="nome_completo" placeholder="Nome completo">
+                    </div>
+                    <div class="form-group">
+                        <label for="user-password"><i class="fas fa-lock"></i> Senha <span id="senha-hint" style="font-size:11px;opacity:0.6;">(deixe em branco para não alterar)</span></label>
+                        <input type="password" id="user-password" name="password" placeholder="Nova senha">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="user-ativo"><i class="fas fa-toggle-on"></i> Status</label>
+                        <select id="user-ativo" name="ativo">
+                            <option value="true" selected>Ativo</option>
+                            <option value="false">Inativo</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-admin"><i class="fas fa-shield-alt"></i> Perfil</label>
+                        <select id="user-admin" name="admin">
+                            <option value="false" selected>Usuário</option>
+                            <option value="true">Administrador</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-item" for="user-stop-notifications">
+                        <input type="checkbox" id="user-stop-notifications" name="receive_machine_stop_notifications">
+                        <span><i class="fas fa-bell"></i> Receber notificações de máquinas paradas no sino</span>
+                    </label>
+                </div>
+
+                <!-- Acessos -->
+                <div class="user-modal-section-title" style="margin-top: 1.5rem;">
+                    <i class="fas fa-key"></i> Acessos Permitidos
+                    <div class="access-select-all-bar">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="selectAllAccess(true)">
+                            <i class="fas fa-check-double"></i> Marcar todos
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="selectAllAccess(false)">
+                            <i class="fas fa-times"></i> Desmarcar todos
+                        </button>
+                    </div>
+                </div>
+                <div id="access-pages"></div>
+
+                <!-- Ações -->
+                <div class="modal-footer-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeUserModal()">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Salvar Usuário
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.ACCESS_PAGES = {{ access_pages|tojson }};
+    window.ACCESS_SECTIONS = {{ access_sections|default({}, true)|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/users.js') }}?v=20261028"></script>
+{% endblock %}
