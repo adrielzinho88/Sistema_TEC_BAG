@@ -1,0 +1,558 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-tools"></i>
+        Manutenção
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-wrench"></i>
+    <span>Controle de Manutenção Elétrica</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-tools"></i> Controle de Manutenção Elétrica</h2>
+    <p class="page-subtitle">Controle detalhado de manutenções: tipo (preventiva/corretiva), peças utilizadas, técnicos responsáveis e histórico completo.</p>
+    <div class="header-actions">
+        <button class="btn btn-primary" id="btn-nova-preventiva" style="margin-right: 0.5rem;">
+            <i class="fas fa-calendar-check"></i>
+            Nova Preventiva
+        </button>
+        <!-- <button class="btn btn-success" id="btn-nova-manutencao">
+            <i class="fas fa-plus"></i>
+            Nova Manutenção
+        </button> -->
+    </div>
+</div>
+
+<!-- Alertas de Máquinas Paradas -->
+<div class="alert-section" id="alert-section">
+    <!-- Será preenchido dinamicamente -->
+</div>
+
+<!-- Cards de Status -->
+<div class="stats-container">
+    <div class="stat-card stat-card-paradas-total">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);">
+                <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <div class="stat-title">Máquinas Paradas Agora</div>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value" id="stat-paradas-agora">0</div>
+            <div class="stat-subtitle">Necessitam atenção</div>
+        </div>
+        <div class="stat-footer">
+            <i class="fas fa-clock"></i>
+            <span id="stat-tempo-parado-total">0 minutos</span> paradas
+        </div>
+    </div>
+    
+    <div class="stat-card stat-card-manutencao">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #f39c12 0%, #d68910 100%);">
+                <i class="fas fa-tools"></i>
+            </div>
+            <div class="stat-title">Em Manutenção</div>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value" id="stat-em-manutencao">0</div>
+            <div class="stat-subtitle">Máquinas</div>
+        </div>
+        <div class="stat-footer">
+            <i class="fas fa-wrench"></i>
+            <span id="stat-manutencoes-hoje">0</span> hoje
+        </div>
+    </div>
+    
+    <div class="stat-card stat-card-concluidas">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #27ae60 0%, #229954 100%);">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-title">Concluídas Hoje</div>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value" id="stat-concluidas-hoje">0</div>
+            <div class="stat-subtitle">Manutenções finalizadas</div>
+        </div>
+        <div class="stat-footer">
+            <i class="fas fa-chart-line"></i>
+            Tempo médio: <span id="stat-tempo-medio">0min</span>
+        </div>
+    </div>
+    
+    <div class="stat-card stat-card-preventivas">
+        <div class="stat-header">
+            <div class="stat-icon" style="background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="stat-title">Período Atual</div>
+        </div>
+        <div class="stat-body">
+            <div class="stat-value" id="stat-total-periodo">0</div>
+            <div class="stat-subtitle">Total de manutenções</div>
+        </div>
+        <div class="stat-footer">
+            <i class="fas fa-history"></i>
+            <span id="stat-tempo-total-periodo">0h</span> total
+        </div>
+    </div>
+</div>
+
+<!-- Máquinas Paradas Agora -->
+<div class="form-container">
+    <div class="card-header card-header-danger">
+        <h3 class="card-title">
+            <i class="fas fa-exclamation-triangle"></i>
+            Máquinas Paradas Agora
+        </h3>
+        <span class="badge badge-danger" id="badge-paradas-count">0</span>
+    </div>
+    
+    <div class="maquinas-paradas-grid" id="maquinas-paradas-grid">
+        <div class="loading-row">
+            <i class="fas fa-spinner fa-spin"></i>
+            Carregando...
+        </div>
+    </div>
+</div>
+
+<!-- Preventivas Ativas/Pausadas -->
+<div class="form-container">
+    <div class="card-header card-header-primary">
+        <h3 class="card-title">
+            <i class="fas fa-calendar-check"></i>
+            Preventivas Ativas/Pausadas
+        </h3>
+        <span class="badge badge-info" id="badge-preventivas-count">0</span>
+    </div>
+    
+    <div class="preventivas-grid" id="preventivas-grid">
+        <div class="loading-row">
+            <i class="fas fa-spinner fa-spin"></i>
+            Carregando...
+        </div>
+    </div>
+</div>
+
+<!-- Filtros e Histórico -->
+<div class="form-container">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-history"></i>
+            Histórico de Manutenções
+        </h3>
+    </div>
+    
+    <!-- Filtros -->
+    <div class="periodo-filter-bar" style="margin: 1rem;">
+        <div class="periodo-filter-content">
+            <div class="periodo-filter-label">
+                <i class="fas fa-filter"></i>
+                <span>Filtros:</span>
+            </div>
+            <div class="periodo-filter-inputs">
+                <input type="date" id="filtro-data-inicio" class="periodo-input" placeholder="Data inicial">
+                <span class="periodo-separator">até</span>
+                <input type="date" id="filtro-data-fim" class="periodo-input" placeholder="Data final">
+                
+                <select id="filtro-maquina" class="periodo-select">
+                    <option value="">Todas as máquinas</option>
+                </select>
+                
+                <select id="filtro-status" class="periodo-select">
+                    <option value="">Todos os status</option>
+                    <option value="Em Andamento">Em Andamento</option>
+                    <option value="Finalizada">Finalizada</option>
+                </select>
+            </div>
+            <div class="periodo-filter-actions">
+                <button type="button" class="btn-filtro btn-filtro-aplicar" id="btn-aplicar-filtros">
+                    <i class="fas fa-search"></i>
+                    Filtrar
+                </button>
+                <button type="button" class="btn-filtro btn-filtro-limpar" id="btn-limpar-filtros">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tabela de Histórico -->
+    <div class="table-container">
+        <table class="data-table" id="manutencoes-table">
+            <thead>
+                <tr>
+                    <th>Máquina</th>
+                    <th>Data Início</th>
+                    <th>Data Fim</th>
+                    <th>Hora Início</th>
+                    <th>Hora Fim</th>
+                    <th>Duração</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="manutencoes-tbody">
+                <tr>
+                    <td colspan="9" class="loading-row">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        Carregando dados...
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="table-footer">
+        <div class="table-info">
+            <span id="table-info-text">Mostrando 0 de 0 registros</span>
+        </div>
+        <div class="pagination" id="pagination">
+            <!-- Paginação -->
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Nova/Editar Manutenção -->
+<div id="modal-manutencao" class="modal" style="display: none;">
+    <div class="modal-content modal-md">
+        <div class="modal-header-manutencao">
+            <h3 class="modal-title" id="modal-manutencao-title">
+                <i class="fas fa-tools"></i>
+                Nova Manutenção
+            </h3>
+            <button class="modal-close" id="btn-fechar-modal">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <form id="manutencao-form" class="form">
+                <input type="hidden" id="manutencao-id" name="id">
+                
+                <div class="form-group">
+                    <label for="manutencao-maquina">Máquina</label>
+                    <select id="manutencao-maquina" name="maquina_id">
+                        <option value="">Selecione a máquina</option>
+                    </select>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="manutencao-data">Data *</label>
+                        <input type="date" id="manutencao-data" name="data_parada" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="manutencao-data-fim">Data Fim</label>
+                        <input type="date" id="manutencao-data-fim" name="data_fim">
+                        <small class="form-help">Somente quando a parada terminar em outro dia</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="manutencao-hora-inicio">Hora Início *</label>
+                        <input type="time" id="manutencao-hora-inicio" name="hora_inicio" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="manutencao-hora-fim">Hora Fim</label>
+                        <input type="time" id="manutencao-hora-fim" name="hora_fim">
+                        <small class="form-help">Deixe em branco se ainda em andamento</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="manutencao-duracao">Duração</label>
+                        <input type="text" id="manutencao-duracao" readonly disabled>
+                        <small class="form-help">Calculado automaticamente</small>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="manutencao-tipo">Tipo de Manutenção *</label>
+                    <select id="manutencao-tipo" required>
+                        <option value="">Selecione o tipo</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="manutencao-descricao">Descrição do Problema *</label>
+                    <textarea id="manutencao-descricao" name="descricao" rows="4" required
+                              placeholder="Descreva detalhadamente o problema..."></textarea>
+                    <div id="manutencao-descricao-readonly"
+                         style="display:none;background:#f8f9fa;border:1px solid #dee2e6;border-radius:4px;padding:10px 12px;min-height:60px;color:#495057;font-size:0.95em;white-space:pre-wrap;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="manutencao-descricao-servico">Descrição do Serviço</label>
+                    <textarea id="manutencao-descricao-servico" rows="4"
+                              placeholder="Descreva o serviço realizado pela manutenção..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="manutencao-pecas">Peças Utilizadas</label>
+                    <textarea id="manutencao-pecas" rows="2" 
+                              placeholder="Liste as peças utilizadas na manutenção..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="manutencao-tecnico">Técnico Responsável</label>
+                    <input type="text" id="manutencao-tecnico" placeholder="Nome do técnico">
+                </div>
+            </form>
+        </div>
+        
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="btn-cancelar-modal">
+                <i class="fas fa-times"></i>
+                Cancelar
+            </button>
+            <button type="submit" form="manutencao-form" class="btn btn-success" id="btn-salvar-manutencao">
+                <i class="fas fa-save"></i>
+                Salvar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Detalhes -->
+<div id="modal-detalhes" class="modal" style="display: none;">
+    <div class="modal-content detalhes-md">
+        <div class="modal-header-manutencao-detalhes">
+            <h3 class="modal-title">
+                <i class="fas fa-info-circle"></i>
+                Detalhes da Manutenção
+            </h3>
+            <button class="modal-close" id="btn-fechar-detalhes">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body" id="detalhes-content">
+            <!-- Conteúdo dinâmico -->
+        </div>
+        
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="btn-fechar-detalhes-footer">
+                <i class="fas fa-times"></i>
+                Fechar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Nova Preventiva -->
+<div id="modal-preventiva" class="modal" style="display: none;">
+    <div class="modal-content modal-md">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-calendar-check"></i>
+                Nova Manutenção Preventiva
+            </h3>
+            <button class="modal-close" id="btn-fechar-modal-preventiva">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <form id="preventiva-form" class="form">
+                <input type="hidden" id="preventiva-id" name="preventiva_id">
+                
+                <div class="form-group">
+                    <label for="preventiva-numero">Preventiva Nº *</label>
+                    <input type="number" id="preventiva-numero" name="preventiva_numero" required
+                           placeholder="Digite o número da preventiva" min="1">
+                </div>
+                
+                <div class="form-group">
+                    <label for="preventiva-setor">Setor *</label>
+                    <select id="preventiva-setor" name="setor" required>
+                        <option value="">Selecione o setor</option>
+                        <option value="TECELAGEM_BAG">Tecelagem Bag</option>
+                        <option value="ACABAMENTO">Acabamento</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="preventiva-maquina">Máquina</label>
+                    <select id="preventiva-maquina" name="maquina_id" disabled>
+                        <option value="">Selecione primeiro o setor</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="preventiva-descricao">Descrição da Preventiva</label>
+                    <textarea id="preventiva-descricao" name="descricao" rows="4" 
+                              placeholder="Descreva o serviço preventivo a ser realizado (lubrificação, ajustes, etc)..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="preventiva-funcionario">Funcionário Responsável *</label>
+                    <input type="text" id="preventiva-funcionario" name="funcionario_nome" required
+                           placeholder="Digite o nome do funcionário responsável">
+                </div>
+            </form>
+        </div>
+        
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="btn-cancelar-preventiva">
+                <i class="fas fa-times"></i>
+                Cancelar
+            </button>
+            <button type="submit" form="preventiva-form" class="btn btn-primary" id="btn-salvar-preventiva">
+                <i class="fas fa-save"></i>
+                Registrar Preventiva
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Detalhes da Manutenção -->
+<div id="modal-detalhes" class="modal">
+    <div class="modal-content modal-lg">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-info-circle"></i>
+                Detalhes da Manutenção
+            </h3>
+            <button class="modal-close" id="btn-fechar-detalhes">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <div id="detalhes-content">
+                <!-- Será preenchido dinamicamente -->
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="btn-fechar-detalhes-footer">
+                <i class="fas fa-times"></i>
+                Fechar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Confirmação de Mudança de Status -->
+<div id="modal-status-change" class="modal" style="display: none;">
+    <div class="modal-content modal-status">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fas fa-exchange-alt"></i>
+                Alterar Status da Máquina
+            </h3>
+            <button class="modal-close" id="btn-fechar-status-change">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <div class="status-change-content">
+                <div class="status-change-info">
+                <p><strong>Máquina:</strong> <span id="status-maquina-nome"></span></p>
+                <p><strong>Status Atual:</strong> <span class="status-badge" id="status-atual"></span></p>
+                <p><strong>Novo Status:</strong> <span class="status-badge status-success" id="status-novo"></span></p>
+                </div>
+                
+                <div id="status-validation-warnings" class="alert alert-warning" style="display: none; margin-top: 1rem;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div id="status-validation-message"></div>
+                </div>
+                
+                <div class="status-change-question">
+                    <p>Confirma a alteração do status?</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="btn-cancelar-status-change">
+                <i class="fas fa-times"></i>
+                Cancelar
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-confirmar-status-change">
+                <i class="fas fa-check"></i>
+                Confirmar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Popup Genérico -->
+<div id="modal-popup" class="modal" style="display: none;">
+    <div class="modal-content modal-sm">
+        <div class="modal-header" id="popup-header">
+            <h3 class="modal-title" id="popup-title">
+                <i class="fas fa-info-circle" id="popup-icon"></i>
+                <span id="popup-title-text">Mensagem</span>
+            </h3>
+            <button class="modal-close" id="btn-fechar-popup">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <div class="popup-content" id="popup-message">
+                <!-- Mensagem será inserida aqui -->
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" id="btn-ok-popup">
+                <i class="fas fa-check"></i>
+                OK
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Confirmação Genérica -->
+<div id="modal-confirm" class="modal" style="display: none;">
+    <div class="modal-content modal-sm">
+        <div class="modal-header" id="confirm-header">
+            <h3 class="modal-title" id="confirm-title">
+                <i class="fas fa-question-circle" id="confirm-icon"></i>
+                <span id="confirm-title-text">Confirmação</span>
+            </h3>
+            <button class="modal-close" id="btn-fechar-confirm">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="modal-body">
+            <div class="popup-content" id="confirm-message">
+                <!-- Mensagem será inserida aqui -->
+            </div>
+        </div>
+        
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="btn-cancelar-confirm">
+                <i class="fas fa-times"></i>
+                Cancelar
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-confirmar-confirm">
+                <i class="fas fa-check"></i>
+                Confirmar
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Detectar setor baseado na URL
+window.APP_MACHINE_SETOR = window.location.pathname.includes('polijuta') ? 'POLIJUTA' : 'RAFIBAG';
+</script>
+<script src="{{ url_for('static', filename='js/manutencao.js') }}"></script>
+{% endblock %}
