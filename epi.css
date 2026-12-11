@@ -1,0 +1,980 @@
+/* ===================== EPI MODULE ===================== */
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.page-header h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-primary, #1a1a2e);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.page-header .header-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+/* ===== FORM ===== */
+.epi-form-container {
+    background: var(--surface, #fff);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.epi-form-container .card-header {
+    background: linear-gradient(135deg, #2196F3 0%, #1565C0 100%);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.epi-form-container .card-header h3 {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.epi-form-body {
+    padding: 1.5rem;
+}
+
+.epi-form-body .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.epi-form-body .form-row.cad-row-2 {
+    grid-template-columns: 1fr 1fr;
+}
+
+.epi-form-body .form-row.cad-row-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 768px) {
+    .epi-form-body .form-row.cad-row-2,
+    .epi-form-body .form-row.cad-row-3 {
+        grid-template-columns: 1fr;
+    }
+}
+
+.epi-form-body .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 1rem;
+}
+
+.epi-form-body label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary, #555);
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.epi-form-body input[type="text"],
+.epi-form-body input[type="number"],
+.epi-form-body textarea,
+.epi-form-body select {
+    border: 1.5px solid #ddd;
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+    background: #fafafa;
+    transition: border-color 0.2s;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.epi-form-body input:focus,
+.epi-form-body textarea:focus,
+.epi-form-body select:focus {
+    outline: none;
+    border-color: #2196F3;
+    background: #fff;
+}
+
+.epi-form-body input:disabled {
+    background: #f0f0f0;
+    color: #666;
+    cursor: not-allowed;
+}
+
+/* ===== LISTA DINÂMICA DE EPIs ===== */
+.epi-linha {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+    width: 100%;
+}
+.epi-linha input,
+.epi-linha select {
+    flex: 1;
+    margin-bottom: 0 !important;
+    width: 100%;
+}
+.epi-lista-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    width: 100%;
+}
+.btn-remover-epi {
+    flex-shrink: 0;
+    background: #fff;
+    border: 1.5px solid #f44336;
+    color: #f44336;
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 0.38rem 0.6rem;
+    font-size: 0.82rem;
+    line-height: 1;
+    transition: background 0.2s;
+}
+.btn-remover-epi:hover { background: #fee; }
+.btn-add-epi {
+    margin-top: 2px;
+    padding: 0.35rem 0.9rem;
+    background: #e8f0fe;
+    color: #1565C0;
+    border: 1.5px dashed #1565C0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: background 0.2s;
+}
+.btn-add-epi:hover { background: #d0e4ff; }
+
+.form-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    flex-wrap: wrap;
+}
+
+/* ===== FILTROS ===== */
+.epi-filtros {
+    background: var(--surface, #fff);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.epi-filtros label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary, #555);
+    white-space: nowrap;
+}
+
+.epi-filtros select {
+    border: 1.5px solid #ddd;
+    border-radius: 6px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.875rem;
+    background: #fafafa;
+    cursor: pointer;
+}
+
+/* ===== LISTA DE SOLICITAÇÕES ===== */
+.epi-lista-container {
+    background: var(--surface, #fff);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+}
+
+.epi-lista-container .card-header {
+    background: linear-gradient(135deg, #455a64 0%, #263238 100%);
+    padding: 1rem 1.5rem;
+}
+
+.epi-lista-container .card-header h3 {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.epi-lista {
+    padding: 0.75rem;
+}
+
+.epi-card {
+    border: 1.5px solid #e8e8e8;
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+}
+
+.epi-card:hover {
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+.epi-card.status-pendente {
+    border-left: 4px solid #FF9800;
+}
+
+.epi-card.status-liberado {
+    border-left: 4px solid #4CAF50;
+}
+
+.epi-card.status-recusado {
+    border-left: 4px solid #f44336;
+}
+
+.epi-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 1rem;
+    background: #f8f9fa;
+    border-bottom: 1px solid #eee;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.epi-card-numero {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #333;
+}
+
+.epi-status-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.25rem 0.65rem;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.epi-status-badge.status-pendente {
+    background: #FFF3E0;
+    color: #E65100;
+    border: 1px solid #FFB74D;
+}
+
+.epi-status-badge.status-liberado {
+    background: #E8F5E9;
+    color: #1B5E20;
+    border: 1px solid #81C784;
+}
+
+.epi-status-badge.status-recusado {
+    background: #FFEBEE;
+    color: #B71C1C;
+    border: 1px solid #EF9A9A;
+}
+
+.epi-card-body {
+    padding: 0.75rem 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.4rem 1rem;
+}
+
+.epi-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.epi-field-label {
+    font-size: 0.9rem;
+    color: #888;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.epi-field-value {
+    font-size: 0.9rem;
+    color: #333;
+}
+
+.epi-field.full-width {
+    grid-column: 1 / -1;
+}
+
+.epi-card-actions {
+    padding: 0.5rem 1rem;
+    border-top: 1px solid #eee;
+    background: #fafafa;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+.epi-liberacao-info {
+    grid-column: 1 / -1;
+    background: #E8F5E9;
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #C8E6C9;
+}
+
+.epi-recusa-info {
+    grid-column: 1 / -1;
+    background: #FFEBEE;
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #FFCDD2;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #888;
+}
+
+.empty-state i {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+    opacity: 0.4;
+    display: block;
+}
+
+.loading-state {
+    text-align: center;
+    padding: 2rem;
+    color: #888;
+}
+
+/* ===== MODAL SEGURANÇA DO TRABALHO - LIBERAÇÃO ===== */
+.epi-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    box-sizing: border-box;
+}
+
+.epi-modal.ativo {
+    display: flex;
+}
+
+.epi-modal-content {
+    background: #fff;
+    border-radius: 10px;
+    width: 900px;
+    height: 85%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+}
+
+.epi-modal-header {
+    padding: 1.1rem 1.5rem;
+    background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+.epi-modal-header.recusar {
+    background: linear-gradient(135deg, #f44336 0%, #b71c1c 100%);
+}
+
+.epi-modal-header h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.epi-modal-close {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.85);
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0.25rem;
+    line-height: 1;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+.epi-modal-close:hover {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+}
+
+.epi-modal-body {
+    padding: 1.25rem 1.5rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.epi-modal-info {
+    background: #f5f5f5;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+    font-size: 1.0rem;
+    color: #444;
+    display: grid;
+    gap: 0.25rem;
+}
+
+.epi-modal-info strong {
+    color: #222;
+    font-size: 1.2rem;
+}
+
+/* ===== FOTO ===== */
+.foto-wrapper {
+    margin-bottom: 1.2rem;
+}
+
+.foto-wrapper label {
+    font-size: 1.2rem;
+}
+
+.foto-label {
+    font-size: 1.0rem;
+    font-weight: 600;
+    color: #555;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 1rem;
+}
+
+.foto-preview-box {
+    border: 2px dashed #aaa;
+    border-radius: 8px;
+    background: #fafafa;
+    min-height: 100px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: border-color 0.2s;
+}
+
+.foto-preview-box:hover {
+    border-color: #2196F3;
+}
+
+.foto-preview-box.tem-foto {
+    border-style: solid;
+    border-color: #4CAF50;
+}
+
+.foto-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    color: #bbb;
+    padding: 1.5rem;
+    font-size: 0.85rem;
+    pointer-events: none;
+}
+
+.foto-placeholder i {
+    font-size: 1.8rem;
+}
+
+.foto-img {
+    width: 100%;
+    max-height: 220px;
+    object-fit: cover;
+    display: block;
+}
+
+.foto-acoes {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+}
+
+.btn-remover-foto {
+    color: #f44336 !important;
+    border-color: #f44336 !important;
+}
+
+.btn-remover-foto:hover {
+    background: #fee !important;
+}
+
+.termo-wrapper label {
+    margin-top: 80px;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #555;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 1.2rem;
+}
+
+.termo-wrapper label .obrigatorio {
+    color: #f44336;
+    font-size: 1.5rem;
+}
+
+.termo-preview {
+    background: #f5f7fb;
+    border: 1px solid #dbe6f1;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.termo-preview-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #1565C0;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+}
+
+.termo-preview-body {
+    color: #333;
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+.termo-preview-body ul {
+    padding-left: 1.1rem;
+    margin-top: 0.5rem;
+}
+
+.termo-preview-body li {
+    margin-bottom: 0.35rem;
+}
+
+.termo-link-row {
+    margin-bottom: 0.75rem;
+}
+
+.termo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #1565C0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.termo-link:hover {
+    text-decoration: underline;
+}
+
+.termo-preview.hidden {
+    display: none;
+}
+
+.termo-preview {
+    background: #f5f7fb;
+    border: 1px solid #dbe6f1;
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.termo-preview-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #1565C0;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+}
+
+.termo-preview-body {
+    color: #333;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    max-height: 420px;
+    overflow: auto;
+    padding: 0.5rem;
+    background: #f7f9fc;
+    border-radius: 12px;
+}
+
+.termo-preview-body .modal-os-page {
+    width: auto;
+    min-height: 240px;
+    border: 1px solid #dbe6f1;
+    border-radius: 14px;
+    padding: 1rem;
+    margin: 0;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06);
+}
+
+.termo-preview-body .modal-os-page .os-titulo {
+    border: none;
+    background: #1565C0;
+    color: #fff;
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    margin-bottom: 0.85rem;
+    font-size: 1rem;
+    letter-spacing: normal;
+}
+
+.termo-preview-body .modal-os-page .os-campos {
+    border: 1px solid #e2e8f0;
+    margin-bottom: 0.75rem;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.termo-preview-body .modal-os-page .os-campos-row {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #e8edf3;
+}
+
+.termo-preview-body .modal-os-page .os-campos-row:last-child {
+    border-bottom: none;
+}
+
+.termo-preview-body .modal-os-page .os-campo {
+    flex: 1;
+    min-width: 120px;
+    padding: 0.8rem 0.9rem;
+    border-right: 1px solid #e8edf3;
+    background: #fafbfc;
+}
+
+.termo-preview-body .modal-os-page .os-campo:last-child {
+    border-right: none;
+}
+
+.termo-preview-body .modal-os-page .os-campo-label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.78rem;
+    color: #475569;
+    margin-bottom: 0.25rem;
+}
+
+.termo-preview-body .modal-os-page .os-campo-valor {
+    font-size: 0.95rem;
+    color: #0f172a;
+}
+
+.termo-preview-body .modal-os-page .os-secao-titulo {
+    background: #0f172a;
+    color: #fff;
+    text-align: left;
+    padding: 0.65rem 0.9rem;
+    font-weight: 700;
+    border-radius: 8px;
+    margin-bottom: 0.4rem;
+    font-size: 0.85rem;
+}
+
+.termo-preview-body .modal-os-page .os-secao-corpo {
+    border: 1px solid #e2e8f0;
+    border-top: none;
+    padding: 0.9rem;
+    margin-bottom: 0.9rem;
+    line-height: 1.6;
+    background: #fbfcfe;
+}
+
+.termo-preview-body .modal-os-page .os-secao-corpo p,
+.termo-preview-body .modal-os-page .os-secao-corpo ul {
+    margin: 0;
+    color: #334155;
+}
+
+.termo-preview-body .modal-os-page .os-secao-corpo ul {
+    padding-left: 1.2rem;
+}
+
+.termo-preview-body .modal-os-page .os-assinatura-area {
+    margin-top: 1.5rem;
+    border: 1px solid #e2e8f0;
+    padding: 0.95rem;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.termo-preview-body .modal-os-page .os-assinatura-label,
+.termo-preview-body .modal-os-page .os-foto-label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.82rem;
+    margin-bottom: 1rem;
+    color: #475569;
+}
+
+.termo-preview-body .modal-os-page .os-assinatura-nome,
+.termo-preview-body .modal-os-page .os-assinatura-data {
+    color: #475569;
+    font-size: 0.85rem;
+}
+
+.termo-preview-body .modal-os-page .os-foto-area {
+    margin-top: 1.5rem;
+}
+
+.termo-preview-body .modal-os-page .os-foto-img {
+    max-width: 100%;
+    display: block;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+.termo-preview-body .modal-os-page .os-epi-box {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-top: 0.9rem;
+    margin-bottom: 1.5rem;
+    background: #f8fafc;
+}
+
+.termo-preview-body .modal-os-page .os-epi-box-titulo {
+    background: #0f172a;
+    color: #fff;
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px 10px 0 0;
+    font-size: 0.85rem;
+}
+
+.termo-preview-body .modal-os-page .os-epi-box-corpo {
+    padding: 0.85rem;
+}
+
+.termo-preview-body .modal-os-page .os-epi-item {
+    padding: 0.55rem 0;
+    border-bottom: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: 20px 1fr auto auto auto;
+    gap: 0.5rem;
+    align-items: baseline;
+}
+
+.termo-preview-body .modal-os-page .os-epi-item:last-child {
+    border-bottom: none;
+}
+
+.termo-preview-body .modal-os-page .os-epi-num {
+    font-weight: 700;
+}
+
+.termo-preview-body .modal-os-page .os-epi-campo-label {
+    font-size: 0.78rem;
+    color: #475569;
+}
+
+.termo-preview-body .modal-os-page .os-epi-campo-valor {
+    font-size: 0.88rem;
+    color: #111827;
+}
+
+.termo-preview-body .modal-os-page .os-campo-label,
+.termo-preview-body .modal-os-page .os-epi-campo-label,
+.termo-preview-body .modal-os-page .os-assinatura-label,
+.termo-preview-body .modal-os-page .os-foto-label {
+    color: #334155;
+}
+
+.termo-preview-body .modal-os-page .os-secao-corpo li {
+    margin-bottom: 0.4rem;
+}
+
+.termo-preview-body .modal-os-page .os-obs-italic,
+.termo-preview-body .modal-os-page .os-obs-bold {
+    display: block;
+    margin-top: 0.8rem;
+}
+
+.termo-preview-loading,
+.termo-preview-error {
+    color: #333;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.termo-preview-error {
+    color: #c62828;
+}
+
+.termo-preview-body ul {
+    padding-left: 1.1rem;
+    margin-top: 0.5rem;
+}
+
+.termo-preview-body li {
+    margin-bottom: 0.35rem;
+}
+
+.termo-checkbox-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.termo-checkbox-group input[type="checkbox"] {
+    width: auto;
+    margin-top: 0.2rem;
+}
+
+.termo-checkbox-group label {
+    color: #333;
+    font-size: 1.5rem;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+/* Canvas de assinatura */
+.assinatura-wrapper {
+    margin-bottom: 1rem;
+}
+
+.assinatura-wrapper label {
+    margin-top: 80px;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #555;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 1.2rem;
+}
+
+.assinatura-wrapper label .obrigatorio {
+    color: #f44336;
+    font-size: 1.5rem;
+}
+
+.assinatura-canvas-box {
+    border: 2px dashed #aaa;
+    border-radius: 8px;
+    background: #fafafa;
+    position: relative;
+    overflow: hidden;
+}
+
+.assinatura-canvas-box canvas {
+    display: block;
+    width: 100%;
+    height: 200px;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.assinatura-canvas-box.preenchido {
+    border-color: #4CAF50;
+    border-style: solid;
+}
+
+.assinatura-canvas-box .placeholder-texto {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #ccc;
+    font-size: 0.85rem;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.btn-limpar-canvas {
+    background: none;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 0.25rem 0.6rem;
+    font-size: 1.0rem;
+    color: #666;
+    cursor: pointer;
+    margin-top: 0.35rem;
+    transition: all 0.2s;
+}
+
+.btn-limpar-canvas:hover {
+    background: #fee;
+    border-color: #f44336;
+    color: #f44336;
+}
+
+.epi-modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    flex-shrink: 0;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 600px) {
+    .epi-card-body {
+        grid-template-columns: 1fr;
+    }
+
+    .epi-form-body .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .epi-modal-content {
+        max-height: 100vh;
+        border-radius: 0;
+    }
+}
