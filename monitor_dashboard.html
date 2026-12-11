@@ -1,0 +1,511 @@
+{% extends "base.html" %}
+
+{% block styles %}
+<style>
+  /* ── KPI cards ── */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .kpi-card { background: var(--card-bg, #fff); border-radius: 10px; padding: 1rem 1.25rem; box-shadow: 0 1px 4px rgba(0,0,0,.08); border-left: 4px solid #6c757d; }
+  .kpi-card.green  { border-color: #28a745; }
+  .kpi-card.red    { border-color: #dc3545; }
+  .kpi-card.yellow { border-color: #ffc107; }
+  .kpi-card.blue   { border-color: #17a2b8; }
+  .kpi-card.purple { border-color: #6f42c1; }
+  .kpi-label  { font-size: .72rem; text-transform: uppercase; color: #6c757d; font-weight: 600; letter-spacing: .04em; }
+  .kpi-value  { font-size: 1.9rem; font-weight: 700; line-height: 1.1; margin: .15rem 0 0; }
+  .kpi-sub    { font-size: .75rem; color: #6c757d; margin-top: .1rem; }
+
+  /* ── Period selector ── */
+  .period-btn { background: #f8f9fa; border: 1px solid #dee2e6; padding: .3rem .75rem; border-radius: 5px; cursor: pointer; font-size: .8rem; }
+  .period-btn.active { background: #0d6efd; color: #fff; border-color: #0d6efd; }
+
+  /* ── Tables ── */
+  .mon-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  .mon-table th { background: #f4f6fa; padding: .45rem .6rem; text-align: left; font-weight: 600; font-size: .75rem; text-transform: uppercase; color: #495057; border-bottom: 2px solid #dee2e6; }
+  .mon-table td { padding: .42rem .6rem; border-bottom: 1px solid #f0f0f0; }
+  .mon-table tbody tr:hover { background: #f8f9fa; }
+  .mon-table .method { display: inline-block; padding: .1rem .4rem; border-radius: 3px; font-size: .7rem; font-weight: 700; }
+  .method-GET  { background: #d1ecf1; color: #0c5460; }
+  .method-POST { background: #d4edda; color: #155724; }
+  .method-PUT, .method-PATCH { background: #fff3cd; color: #856404; }
+  .method-DELETE { background: #f8d7da; color: #721c24; }
+  .status-2xx { color: #28a745; font-weight: 600; }
+  .status-3xx { color: #17a2b8; font-weight: 600; }
+  .status-4xx { color: #ffc107; font-weight: 600; }
+  .status-5xx { color: #dc3545; font-weight: 600; }
+  .dur-ok   { color: #28a745; }
+  .dur-warn { color: #ffc107; }
+  .dur-bad  { color: #dc3545; font-weight: 600; }
+
+  /* ── Charts ── */
+  .chart-wrapper { position: relative; height: 220px; }
+
+  /* ── Section headers ── */
+  .section-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
+  .section-bar h5 { margin: 0; font-size: .9rem; font-weight: 700; }
+
+  /* ── Slow queries ── */
+  .sql-preview { max-width: 420px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: monospace; font-size: .75rem; color: #6c757d; cursor: pointer; }
+  .sql-preview:hover { color: #212529; }
+
+  /* ── Spinner ── */
+  .mon-spinner { text-align: center; padding: 2rem; color: #6c757d; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- Header + period selector -->
+  <div class="page-header" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem;">
+    <div>
+      <h1><i class="fas fa-chart-line"></i> Monitoramento do Sistema</h1>
+      <p class="text-muted" style="margin:0;">Requests HTTP, Queries SQL e performance em tempo real</p>
+    </div>
+    <div style="display:flex; gap:.4rem; flex-wrap:wrap; align-items:center;">
+      <button class="period-btn active" data-period="15m">15 min</button>
+      <button class="period-btn" data-period="1h">1 h</button>
+      <button class="period-btn" data-period="6h">6 h</button>
+      <button class="period-btn" data-period="24h">24 h</button>
+      <button class="period-btn" data-period="7d">7 dias</button>
+      <button class="btn btn-sm btn-outline-secondary" id="btn-refresh" title="Atualizar agora">
+        <i class="fas fa-sync-alt"></i>
+      </button>
+      <button class="btn btn-sm btn-outline-danger" id="btn-purge" title="Limpar dados antigos (> 7 dias)">
+        <i class="fas fa-trash"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid" id="kpi-grid">
+    <div class="kpi-card green">
+      <div class="kpi-label">Total Requests</div>
+      <div class="kpi-value" id="kpi-total">—</div>
+      <div class="kpi-sub" id="kpi-period-label">no período</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Tempo Médio</div>
+      <div class="kpi-value" id="kpi-avg-ms">—</div>
+      <div class="kpi-sub">ms por request</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-label">Tempo Máximo</div>
+      <div class="kpi-value" id="kpi-max-ms">—</div>
+      <div class="kpi-sub">ms (pior caso)</div>
+    </div>
+    <div class="kpi-card yellow">
+      <div class="kpi-label">Queries / Req</div>
+      <div class="kpi-value" id="kpi-avg-q">—</div>
+      <div class="kpi-sub">média de SQL</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Erros 5xx</div>
+      <div class="kpi-value" id="kpi-5xx">—</div>
+      <div class="kpi-sub" id="kpi-4xx-sub">—</div>
+    </div>
+    <div class="kpi-card" style="border-color:#fd7e14;">
+      <div class="kpi-label">Slow Queries</div>
+      <div class="kpi-value" id="kpi-slow">—</div>
+      <div class="kpi-sub">&gt; 200 ms</div>
+    </div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="row" style="margin-bottom:1.5rem;">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header"><h5 style="margin:0;"><i class="fas fa-wave-square"></i> Requests por Minuto</h5></div>
+        <div class="card-body" style="padding:.75rem;">
+          <div class="chart-wrapper"><canvas id="chartTimeseries"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header"><h5 style="margin:0;"><i class="fas fa-tachometer-alt"></i> Status HTTP</h5></div>
+        <div class="card-body" style="padding:.75rem;">
+          <div class="chart-wrapper"><canvas id="chartStatus"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top endpoints -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <div class="section-bar">
+        <h5><i class="fas fa-list-ol"></i> Top Endpoints (mais lentos)</h5>
+      </div>
+    </div>
+    <div class="card-body" style="padding:.5rem 0;">
+      <div id="table-endpoints"><div class="mon-spinner"><i class="fas fa-spinner fa-spin"></i></div></div>
+    </div>
+  </div>
+
+  <!-- Requests recentes + Slow queries -->
+  <div class="row">
+    <div class="col-lg-7">
+      <div class="card mb-3">
+        <div class="card-header">
+          <div class="section-bar">
+            <h5><i class="fas fa-exchange-alt"></i> Requests Recentes</h5>
+            <div style="display:flex;gap:.4rem;">
+              <input type="text" id="filter-path" class="form-control form-control-sm" placeholder="Filtrar path..." style="width:160px;" />
+              <select id="filter-method" class="form-control form-control-sm" style="width:90px;">
+                <option value="">Método</option>
+                <option>GET</option><option>POST</option><option>PUT</option>
+                <option>PATCH</option><option>DELETE</option>
+              </select>
+              <select id="filter-status" class="form-control form-control-sm" style="width:90px;">
+                <option value="">Status</option>
+                <option value="200">200</option><option value="201">201</option>
+                <option value="400">400</option><option value="401">401</option>
+                <option value="403">403</option><option value="404">404</option>
+                <option value="500">500</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="card-body" style="padding:.5rem 0; overflow-x:auto;">
+          <div id="table-requests"><div class="mon-spinner"><i class="fas fa-spinner fa-spin"></i></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card mb-3">
+        <div class="card-header">
+          <h5 style="margin:0;"><i class="fas fa-bolt" style="color:#fd7e14;"></i> Slow Queries (&gt;200 ms)</h5>
+        </div>
+        <div class="card-body" style="padding:.5rem 0; overflow-x:auto;">
+          <div id="table-slow"><div class="mon-spinner"><i class="fas fa-spinner fa-spin"></i></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal: SQL completo -->
+<div class="modal fade" id="modal-sql" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">SQL Completo</h5>
+        <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+      </div>
+      <div class="modal-body">
+        <pre id="modal-sql-body" style="white-space:pre-wrap;word-break:break-all;font-size:.8rem;max-height:400px;overflow-y:auto;"></pre>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// ─── Estado global ────────────────────────────────────────────────────────────
+let currentPeriod = '15m';
+let chartTimeseries = null;
+let chartStatus = null;
+let autoRefreshTimer = null;
+
+// ─── Inicialização ────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  initCharts();
+  loadAll();
+  startAutoRefresh();
+
+  // Period buttons
+  document.querySelectorAll('.period-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentPeriod = btn.dataset.period;
+      loadAll();
+    });
+  });
+
+  document.getElementById('btn-refresh').addEventListener('click', loadAll);
+  document.getElementById('btn-purge').addEventListener('click', purgeOld);
+
+  // Filtros de requests
+  ['filter-path', 'filter-method', 'filter-status'].forEach(id => {
+    document.getElementById(id).addEventListener('change', loadRequests);
+  });
+  document.getElementById('filter-path').addEventListener('keyup', debounce(loadRequests, 400));
+});
+
+// ─── Auto-refresh a cada 30 s ─────────────────────────────────────────────────
+function startAutoRefresh() {
+  clearInterval(autoRefreshTimer);
+  autoRefreshTimer = setInterval(loadAll, 30000);
+}
+
+// ─── Carregamento principal ───────────────────────────────────────────────────
+function loadAll() {
+  loadStats();
+  loadTimeseries();
+  loadEndpoints();
+  loadRequests();
+  loadSlowQueries();
+}
+
+// ─── KPIs ─────────────────────────────────────────────────────────────────────
+async function loadStats() {
+  const data = await apiFetch(`/api/monitor/stats?period=${currentPeriod}`);
+  if (!data) return;
+
+  setText('kpi-total',  data.total_requests.toLocaleString('pt-BR'));
+  setText('kpi-avg-ms', formatMs(data.avg_duration_ms));
+  setText('kpi-max-ms', formatMs(data.max_duration_ms));
+  setText('kpi-avg-q',  data.avg_query_count.toFixed(1));
+  setText('kpi-slow',   data.slow_queries.toLocaleString('pt-BR'));
+  setText('kpi-5xx',    data.errors_5xx.toLocaleString('pt-BR'));
+  setText('kpi-4xx-sub', `${data.errors_4xx} erros 4xx`);
+
+  // colorir erros
+  const v5 = document.querySelector('#kpi-5xx');
+  if (v5) v5.style.color = data.errors_5xx > 0 ? '#dc3545' : '#28a745';
+}
+
+// ─── Gráfico de série temporal ────────────────────────────────────────────────
+async function loadTimeseries() {
+  const data = await apiFetch(`/api/monitor/timeseries?period=${currentPeriod}`);
+  if (!data) return;
+
+  const labels  = data.map(r => r.time.slice(11,16));
+  const totals  = data.map(r => r.total);
+  const erros   = data.map(r => r.erros);
+  const avgMs   = data.map(r => r.avg_ms);
+
+  chartTimeseries.data.labels = labels;
+  chartTimeseries.data.datasets[0].data = totals;
+  chartTimeseries.data.datasets[1].data = erros;
+  chartTimeseries.data.datasets[2].data = avgMs;
+  chartTimeseries.update('none');
+}
+
+// ─── Gráfico de status HTTP ───────────────────────────────────────────────────
+async function loadStatusChart() {
+  // construído a partir dos requests recentes
+}
+
+// ─── Top endpoints ────────────────────────────────────────────────────────────
+async function loadEndpoints() {
+  const data = await apiFetch(`/api/monitor/top-endpoints?period=${currentPeriod}`);
+  if (!data) return;
+
+  if (data.length === 0) {
+    setText('table-endpoints', '<p class="text-muted" style="padding:1rem;">Sem dados no período.</p>');
+    return;
+  }
+
+  const rows = data.map(r => `
+    <tr>
+      <td><span class="method method-${r.method}">${r.method}</span></td>
+      <td style="font-family:monospace;font-size:.78rem;">${escHtml(r.path)}</td>
+      <td style="text-align:right;">${r.calls}</td>
+      <td style="text-align:right;" class="${durClass(r.avg_ms)}">${formatMs(r.avg_ms)}</td>
+      <td style="text-align:right;" class="${durClass(r.max_ms)}">${formatMs(r.max_ms)}</td>
+      <td style="text-align:right;">${r.avg_queries.toFixed(1)}</td>
+    </tr>`).join('');
+
+  document.getElementById('table-endpoints').innerHTML = `
+    <table class="mon-table">
+      <thead><tr>
+        <th>Método</th><th>Path</th><th style="text-align:right;">Calls</th>
+        <th style="text-align:right;">Avg ms</th><th style="text-align:right;">Max ms</th>
+        <th style="text-align:right;">Queries</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+// ─── Requests recentes ────────────────────────────────────────────────────────
+async function loadRequests() {
+  const path   = document.getElementById('filter-path').value;
+  const method = document.getElementById('filter-method').value;
+  const status = document.getElementById('filter-status').value;
+
+  let url = `/api/monitor/requests?period=${currentPeriod}&limit=100`;
+  if (path)   url += `&path=${encodeURIComponent(path)}`;
+  if (method) url += `&method=${method}`;
+  if (status) url += `&status=${status}`;
+
+  const data = await apiFetch(url);
+  if (!data) return;
+
+  if (data.length === 0) {
+    document.getElementById('table-requests').innerHTML =
+      '<p class="text-muted" style="padding:1rem;">Sem registros no período.</p>';
+    return;
+  }
+
+  // contagem de status para o gráfico de pizza
+  const statusCount = {};
+  data.forEach(r => {
+    const key = Math.floor(r.status_code / 100) * 100;
+    statusCount[key] = (statusCount[key] || 0) + 1;
+  });
+  updateStatusChart(statusCount);
+
+  const rows = data.map(r => `
+    <tr>
+      <td style="font-size:.7rem;color:#6c757d;white-space:nowrap;">${fmtTime(r.timestamp)}</td>
+      <td><span class="method method-${r.method}">${r.method}</span></td>
+      <td style="font-family:monospace;font-size:.76rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escHtml(r.path)}">${escHtml(r.path)}</td>
+      <td class="${statusClass(r.status_code)}">${r.status_code}</td>
+      <td class="${durClass(r.duration_ms)}" style="text-align:right;">${formatMs(r.duration_ms)}</td>
+      <td style="text-align:right;font-size:.75rem;">${r.query_count}</td>
+      <td style="font-size:.75rem;color:#6c757d;">${escHtml(r.username || '—')}</td>
+    </tr>`).join('');
+
+  document.getElementById('table-requests').innerHTML = `
+    <table class="mon-table">
+      <thead><tr>
+        <th>Hora</th><th>Método</th><th>Path</th><th>Status</th>
+        <th style="text-align:right;">ms</th><th style="text-align:right;">Q</th><th>Usuário</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+// ─── Slow queries ─────────────────────────────────────────────────────────────
+async function loadSlowQueries() {
+  const data = await apiFetch(`/api/monitor/slow-queries?period=${currentPeriod}&limit=50`);
+  if (!data) return;
+
+  if (data.length === 0) {
+    document.getElementById('table-slow').innerHTML =
+      '<p class="text-muted" style="padding:1rem;"><i class="fas fa-check-circle" style="color:#28a745;"></i> Nenhuma query lenta!</p>';
+    return;
+  }
+
+  const rows = data.map(r => `
+    <tr>
+      <td style="font-size:.7rem;color:#6c757d;white-space:nowrap;">${fmtTime(r.timestamp)}</td>
+      <td class="dur-bad" style="text-align:right;">${formatMs(r.duration_ms)}</td>
+      <td class="sql-preview" title="Clique para ver SQL completo" onclick="showSql(${JSON.stringify(r.statement)})">${escHtml(r.statement.slice(0,80))}</td>
+    </tr>`).join('');
+
+  document.getElementById('table-slow').innerHTML = `
+    <table class="mon-table">
+      <thead><tr><th>Hora</th><th style="text-align:right;">ms</th><th>SQL</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+// ─── Inicializar charts ───────────────────────────────────────────────────────
+function initCharts() {
+  const ctxTs = document.getElementById('chartTimeseries').getContext('2d');
+  chartTimeseries = new Chart(ctxTs, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [
+        { label: 'Requests', data: [], borderColor: '#0d6efd', backgroundColor: 'rgba(13,110,253,.08)', tension: .3, fill: true, yAxisID: 'y' },
+        { label: 'Erros', data: [], borderColor: '#dc3545', backgroundColor: 'rgba(220,53,69,.08)', tension: .3, fill: true, yAxisID: 'y' },
+        { label: 'Avg ms', data: [], borderColor: '#fd7e14', borderDash: [4,3], tension: .3, fill: false, yAxisID: 'y2' },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { labels: { font: { size: 11 } } } },
+      scales: {
+        y:  { beginAtZero: true, position: 'left',  ticks: { font: { size: 10 } } },
+        y2: { beginAtZero: true, position: 'right', ticks: { font: { size: 10 } }, grid: { drawOnChartArea: false } },
+        x:  { ticks: { font: { size: 10 }, maxTicksLimit: 12 } }
+      }
+    }
+  });
+
+  const ctxSt = document.getElementById('chartStatus').getContext('2d');
+  chartStatus = new Chart(ctxSt, {
+    type: 'doughnut',
+    data: {
+      labels: ['2xx OK', '3xx Redir', '4xx Client', '5xx Server'],
+      datasets: [{ data: [0,0,0,0], backgroundColor: ['#28a745','#17a2b8','#ffc107','#dc3545'], borderWidth: 2 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
+    }
+  });
+}
+
+function updateStatusChart(counts) {
+  chartStatus.data.datasets[0].data = [
+    counts[200] || 0,
+    counts[300] || 0,
+    counts[400] || 0,
+    counts[500] || 0,
+  ];
+  chartStatus.update('none');
+}
+
+// ─── Purge ────────────────────────────────────────────────────────────────────
+async function purgeOld() {
+  if (!confirm('Remover registros com mais de 7 dias?')) return;
+  const r = await fetch('/api/monitor/purge?days=7', { method: 'DELETE' });
+  const d = await r.json();
+  alert(`Removido: ${d.deleted_requests} requests, ${d.deleted_slow_queries} slow queries`);
+  loadAll();
+}
+
+// ─── Modal SQL ────────────────────────────────────────────────────────────────
+function showSql(sql) {
+  document.getElementById('modal-sql-body').textContent = sql;
+  $('#modal-sql').modal('show');
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+async function apiFetch(url) {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) return null;
+    return r.json();
+  } catch { return null; }
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+function formatMs(ms) {
+  if (ms === undefined || ms === null) return '—';
+  if (ms >= 1000) return (ms / 1000).toFixed(2) + ' s';
+  return Math.round(ms) + ' ms';
+}
+
+function durClass(ms) {
+  if (ms < 200)  return 'dur-ok';
+  if (ms < 1000) return 'dur-warn';
+  return 'dur-bad';
+}
+
+function statusClass(code) {
+  if (code < 300) return 'status-2xx';
+  if (code < 400) return 'status-3xx';
+  if (code < 500) return 'status-4xx';
+  return 'status-5xx';
+}
+
+function fmtTime(iso) {
+  if (!iso) return '—';
+  return iso.replace('T', ' ').slice(0, 19);
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function debounce(fn, delay) {
+  let t;
+  return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), delay); };
+}
+</script>
+{% endblock %}
