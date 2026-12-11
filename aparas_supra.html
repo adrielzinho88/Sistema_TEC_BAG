@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-industry"></i>
+        Supra
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-exclamation-triangle"></i>
+    <span>Aparas Supra</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-exclamation-triangle"></i> Controle de Aparas - Supra</h2>
+    <div class="header-actions">
+        <button class="btn btn-primary" onclick="abrirModalApara()">
+            <i class="fas fa-plus"></i>
+            Novo Lançamento
+        </button>
+        <button class="btn btn-secondary" onclick="exportarAparas()">
+            <i class="fas fa-download"></i>
+            Exportar
+        </button>
+    </div>
+</div>
+
+<!-- Filtro de Período -->
+<div class="filtro-periodo-bar">
+    <div class="filtro-periodo-inner">
+        <span class="filtro-label">
+            <i class="fas fa-filter"></i>
+            Período
+        </span>
+        <div class="filtro-options">
+            <label class="filtro-option">
+                <input type="radio" name="filtro-periodo" value="hoje">
+                <span>Hoje</span>
+            </label>
+            <label class="filtro-option">
+                <input type="radio" name="filtro-periodo" value="semana" checked>
+                <span>Esta Semana</span>
+            </label>
+            <label class="filtro-option">
+                <input type="radio" name="filtro-periodo" value="mes">
+                <span>Este Mês</span>
+            </label>
+            <label class="filtro-option">
+                <input type="radio" name="filtro-periodo" value="todos">
+                <span>Todos</span>
+            </label>
+        </div>
+    </div>
+</div>
+
+<style>
+.filtro-periodo-bar {
+    background: var(--card-bg, #fff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 12px;
+    padding: 0.75rem 1.25rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.filtro-periodo-inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.filtro-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted, #718096);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.filtro-options {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+.filtro-option {
+    position: relative;
+    cursor: pointer;
+}
+.filtro-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.filtro-option span {
+    display: inline-block;
+    padding: 0.35rem 1rem;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: 1.5px solid var(--border-color, #e2e8f0);
+    color: var(--text-muted, #718096);
+    background: transparent;
+    transition: all 0.18s ease;
+    user-select: none;
+}
+.filtro-option input[type="radio"]:checked + span {
+    background: var(--primary-color, #4361ee);
+    border-color: var(--primary-color, #4361ee);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(67,97,238,0.18);
+}
+.filtro-option:hover span {
+    border-color: var(--primary-color, #4361ee);
+    color: var(--primary-color, #4361ee);
+}
+.filtro-option input[type="radio"]:checked + span:hover {
+    color: #fff;
+}
+</style>
+
+<!-- Estatísticas -->
+<div class="dashboard-cards">
+    <div class="dashboard-card">
+        <div class="card-icon error">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="stat-total">0</h3>
+            <p>Total de Lançamentos</p>
+        </div>
+    </div>
+    <div class="dashboard-card">
+        <div class="card-icon warning">
+            <i class="fas fa-weight"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="stat-peso">0 kg</h3>
+            <p>Total em Peso</p>
+        </div>
+    </div>
+    <div class="dashboard-card">
+        <div class="card-icon primary">
+            <i class="fas fa-a"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="stat-turno-a">0 kg</h3>
+            <p>Aparas (kg) - Turno A</p>
+        </div>
+    </div>
+    <div class="dashboard-card">
+        <div class="card-icon primary">
+            <i class="fas fa-b"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="stat-turno-b">0 kg</h3>
+            <p>Aparas (kg) - Turno B</p>
+        </div>
+    </div>
+    <div class="dashboard-card">
+        <div class="card-icon primary">
+            <i class="fas fa-c"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="stat-turno-c">0 kg</h3>
+            <p>Aparas (kg) - Turno C</p>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Aparas -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-list"></i>
+            Aparas Registradas - Supra
+        </h3>
+        <div class="card-actions"></div>
+    </div>
+    <div class="card-content">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Hora</th>
+                        <th>Turno</th>
+                        <th>Peso (kg)</th>
+                        <th>Observações</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="aparas-tbody">
+                    <!-- Aparas serão carregadas aqui -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Lançamento de Aparas -->
+<div id="modal-apara" class="modal">
+    <div class="modal-content modal-medium">
+        <div class="modal-header">
+            <h3>
+                <i class="fas fa-plus-circle"></i>
+                <span id="modal-title">Novo Lançamento de Aparas</span>
+            </h3>
+            <button class="modal-close" onclick="fecharModalApara()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="apara-form">
+                <input type="hidden" id="apara-id">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="apara-data">
+                            <i class="fas fa-calendar-alt"></i>
+                            Data *
+                        </label>
+                        <input type="date" id="apara-data" name="data_apara" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="apara-hora">
+                            <i class="fas fa-clock"></i>
+                            Hora *
+                        </label>
+                        <input type="time" id="apara-hora" name="hora_apara" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="apara-turno">
+                            <i class="fas fa-clock"></i>
+                            Turno *
+                        </label>
+                        <select id="apara-turno" name="turno" required>
+                            <option value="">Selecione o turno</option>
+                            <option value="Turno A">Turno A (05:00 - 13:20)</option>
+                            <option value="Turno B">Turno B (13:20 - 21:40)</option>
+                            <option value="Turno C">Turno C (21:40 - 05:00)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="apara-peso-kg">
+                            <i class="fas fa-weight"></i>
+                            Peso (kg) *
+                        </label>
+                        <input type="number" id="apara-peso-kg" name="peso_kg"
+                               min="0" step="0.01" placeholder="Ex: 5.2" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="apara-descricao">
+                            <i class="fas fa-align-left"></i>
+                            Observações
+                        </label>
+                        <textarea id="apara-descricao" name="observacoes" rows="3"
+                                  placeholder="Descreva as observações sobre as aparas..."></textarea>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="apara-acao-corretiva">
+                            <i class="fas fa-wrench"></i>
+                            Ação Corretiva Tomada
+                        </label>
+                        <textarea id="apara-acao-corretiva" name="acao_corretiva" rows="3"
+                                  placeholder="Descreva as ações tomadas para corrigir o problema..."></textarea>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="fecharModalApara()">
+                <i class="fas fa-times"></i>
+                Cancelar
+            </button>
+            <button type="button" class="btn btn-primary" onclick="salvarApara()">
+                <i class="fas fa-save"></i>
+                <span id="btn-salvar-text">Salvar</span>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/refugos_supra.js') }}"></script>
+{% endblock %}
