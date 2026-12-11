@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/nao_conforme.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-clipboard-check"></i>
+        Qualidade
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-check-circle"></i>
+    <span>Liberação de Produto {{ nao_conforme_setor_label or '' }}</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div id="nao-conforme-page"
+    data-setor="{{ nao_conforme_setor or '' }}"
+    data-setor-label="{{ nao_conforme_setor_label or '' }}"
+    data-setor-fixo="{{ 'true' if nao_conforme_setor_fixo else 'false' }}"
+    data-api-base="{{ nao_conforme_api_base or '/api/nao-conforme' }}">
+<div class="page-header">
+    <h2><i class="fas fa-check-circle"></i> Liberação de Produto Não Conforme</h2>
+    <div class="header-actions">
+        <button class="btn btn-primary" onclick="novoLancamento()">
+            <i class="fas fa-plus-circle"></i>
+            Nova NC
+        </button>
+        <button class="btn btn-secondary" onclick="carregarLancamentos()">
+            <i class="fas fa-sync-alt"></i>
+            Atualizar
+        </button>
+    </div>
+</div> 
+
+<!-- Filtros -->
+<div class="form-container modern-form-container">
+    <div class="card-header modern-card-header">
+        <h3 class="card-title">
+            <i class="fas fa-filter"></i>
+            Filtros
+        </h3>
+    </div>
+    
+    <div class="search-box" style="margin-bottom: 20px;">
+        <i class="fas fa-search"></i>
+        <input type="text" id="busca" placeholder="Buscar por NC, máquina, produto ou tipo de falha..." oninput="filtrarLista()">
+    </div>
+
+    <div class="date-filter">
+        <div class="date-filter-header">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Filtrar por Período</span>
+            <button type="button" class="btn-clear-dates" onclick="limparFiltroData()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="date-inputs">
+            <div class="date-input-group">
+                <label for="data-inicio">De:</label>
+                <input type="date" id="data-inicio" onchange="filtrarPorData()">
+            </div>
+            <div class="date-input-group">
+                <label for="data-fim">Até:</label>
+                <input type="date" id="data-fim" onchange="filtrarPorData()">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de NCs -->
+<div class="records-container">
+    <div class="card-header modern-card-header">
+        <h3 class="card-title">
+            <i class="fas fa-list"></i>
+            Produtos Não Conformes
+        </h3>
+    </div>
+    
+    <div id="lista-lancamentos" class="records-list">
+        <!-- NCs serão carregadas aqui -->
+    </div>
+    
+    <div class="mostrar-mais-container">
+        <button id="btn-mostrar-mais" class="btn btn-secondary" onclick="carregarMaisLancamentos()">
+            <i class="fas fa-plus-circle"></i>
+            Carregar Mais
+        </button>
+    </div>
+</div>
+
+<!-- Modal de Novo Lançamento -->
+<div id="modal-lancamento" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header-nao-conforme">
+            <h3><i class="fas fa-plus-circle"></i> Nova Não Conformidade</h3>
+            <button class="modal-close" onclick="fecharModalLancamento()">&times;</button>
+        </div>
+        
+        <form id="form-lancamento" class="form modern-form">
+            <div class="form-row">
+                <div class="form-group modern-select-group">
+                    <label for="form-data">
+                        <i class="fas fa-calendar"></i>
+                        Data *
+                    </label>
+                    <input type="date" id="form-data" name="data" required>
+                </div>
+                
+                <div class="form-group modern-select-group">
+                    <label for="form-hora">
+                        <i class="fas fa-clock"></i>
+                        Hora *
+                    </label>
+                    <input type="time" id="form-hora" name="hora" required>
+                </div>
+            </div>
+
+            <div class="form-group modern-select-group">
+                <label for="form-produto">
+                     <i class="fas fa-box"></i>
+                     Produto
+                </label>
+                <input type="text" id="form-produto" name="descricao_produto" placeholder="Descreva o produto">
+            </div>
+
+            <div class="form-group modern-select-group">
+                <label for="form-setor">
+                    <i class="fas fa-building"></i>
+                    Setor *
+                </label>
+                <input type="text" id="form-setor" name="setor" placeholder="Digite o setor" required>
+            </div>
+
+            <div class="form-group modern-select-group">
+                <label for="form-tipo-falha">
+                    <i class="fas fa-exclamation-circle"></i>
+                    Tipo de Falha *
+                </label>
+                <input type="text" id="form-tipo-falha" name="tipo_falha" placeholder="Digite o tipo de falha" required>
+            </div>
+
+            <div class="form-group">
+                <label for="form-observacoes">
+                    <i class="fas fa-sticky-note"></i>
+                    Observações
+                </label>
+                <textarea id="form-observacoes" name="observacoes" rows="3" placeholder="Digite observações adicionais..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="form-anexos">
+                    <i class="fas fa-paperclip"></i>
+                    Anexos
+                </label>
+                <div class="anexos-container">
+                    <input type="file" id="file-input" multiple accept="image/*,.pdf,.doc,.docx" capture="environment" style="display: none;" onchange="processarArquivos(this.files)">
+                    <button type="button" class="btn-anexar" onclick="document.getElementById('file-input').click()">
+                        <i class="fas fa-upload"></i>
+                        Adicionar Anexos
+                    </button>
+                    <div id="anexos-lista" class="anexos-lista">
+                        <div class="anexo-placeholder">Nenhum anexo adicionado</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="form-assinatura">
+                    <i class="fas fa-signature"></i>
+                    Assinatura do Responsável
+                </label>
+                <div class="assinatura-container">
+                    <canvas id="assinatura-canvas" width="510" height="150"></canvas>
+                    <button type="button" class="btn-limpar-assinatura" onclick="limparAssinatura()">
+                        <i class="fas fa-eraser"></i>
+                        Limpar
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save"></i>
+                    Salvar NC
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="fecharModalLancamento()">
+                    <i class="fas fa-times"></i>
+                    Cancelar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+</div>
+
+<script src="{{ url_for('static', filename='js/nao_conforme.js') }}"></script>
+{% endblock %}
