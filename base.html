@@ -1,0 +1,657 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}?v=20261028b">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    {% block styles %}
+    {% endblock %}
+</head>
+<body>
+
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <button class="mobile-menu-btn" id="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <button class="header-btn sidebar-toggle-btn" id="sidebar-toggle" title="Recolher Menu">
+                    <i class="fas fa-angle-double-left"></i>
+                </button>
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>Sistema de Produção</h1>
+                    </div>
+                </div>
+                
+                <!-- Breadcrumb -->
+                <nav class="breadcrumb" aria-label="breadcrumb">
+                    <ol class="breadcrumb-list">
+                        <li class="breadcrumb-item">
+                            <a href="/" title="Página Inicial">
+                                <i class="fas fa-home"></i>
+                            </a>
+                            <!-- Informações gerais do sistema -->
+                             <span class="breadcrumb-separator">/</span>
+                            
+                        </li>
+                        {% block breadcrumb %}
+                        
+                        {% endblock %}
+                    </ol>
+                </nav>
+                
+                <div class="header-actions">
+                    <div class="notifications-menu">
+                        <button class="header-btn" id="notifications-btn" title="Notificações"
+                                aria-label="Notificações" aria-expanded="false" aria-controls="notifications-panel">
+                            <i class="fas fa-bell"></i>
+                            <span id="notifications-count" class="notification-badge" hidden></span>
+                        </button>
+                        <div class="notifications-panel" id="notifications-panel" hidden>
+                            <div class="notifications-panel-header">
+                                <strong>Notificações</strong>
+                                <button type="button" id="notifications-read-all" class="notifications-read-all">
+                                    Marcar todas como lidas
+                                </button>
+                            </div>
+                            <div id="notifications-list" class="notifications-list">
+                                <div class="notifications-empty">Carregando notificações...</div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="header-btn" onclick="toggleFullscreen()" title="Tela Cheia">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                    <div class="user-menu">
+                        <button class="user-info" id="user-menu-btn">
+                            <div class="user-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="user-details">
+                                <span class="user-name">{{ current_user.nome_completo or current_user.username }}</span>
+                                <span class="user-role">{{ 'Admin' if current_user.admin else 'Usuario' }}</span>
+                            </div>
+                            <i class="fas fa-chevron-down user-menu-arrow"></i>
+                        </button>
+                        <div class="user-dropdown" id="user-dropdown">
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-user-cog"></i>
+                                Perfil
+                            </a>
+                            <a href="#" class="dropdown-item">
+                                <i class="fas fa-cog"></i>
+                                Configurações
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="{{ url_for('logout') }}" class="dropdown-item logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                                Sair
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="sidebar" id="sidebar">
+
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="brand-icon">
+                        <i class="fas fa-industry"></i>
+                    </div>
+                    <div class="brand-text">
+                        <h3>Sistema de Produção</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Favoritos -->
+            <div class="favorites-section">
+                <div class="favorites-header">
+                    <i class="fas fa-star"></i>
+                    <span>Favoritos</span>
+                </div>
+                <div class="favorites-list" id="favorites-list">
+                    <div class="no-favorites">Nenhum favorito adicionado</div>
+                </div>
+            </div>
+
+            <ul class="nav-menu">
+                <!-- POLIJUTA -->
+                <li class="nav-section">
+                    <span class="nav-section-title"># POLIJUTA</span>
+                    <ul class="nav-submenu">
+
+                        <!-- TECELAGEM BAG -->
+                        {% if has_page_access('leituras') or has_page_access('metas') or has_page_access('refugos') or has_page_access('maquinas_tecelagem') or has_page_access('produtos') or has_page_access('tipos_tecidos') or has_page_access('funcionarios_tecelagem') or has_page_access('relatorios') or has_page_access('relatorio_premiacoes') or has_page_access('historico') or has_page_access('paradas_polijuta') %}
+                        <li class="nav-item nav-section-parent">TECELAGEM BAG</li>
+                        
+                        {% if has_page_access('leituras') or has_page_access('metas') or has_page_access('refugos') %}
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Produção Tecelagem Bag</li>
+                        {% if has_page_access('leituras') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('leituras') }}">Leituras do Contador</a></li>{% endif %}
+                        {% if has_page_access('metas') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('metas') }}">Metas</a></li>{% endif %}
+                        {% if has_page_access('refugos') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('refugos') }}">Lançamento de Aparas</a></li>{% endif %}
+                        {% endif %}
+
+                        {% if has_page_access('maquinas_tecelagem') or has_page_access('produtos') or has_page_access('tipos_tecidos') or has_page_access('funcionarios_tecelagem') %}
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Recursos Tecelagem Bag</li>
+                        {% if has_page_access('maquinas_tecelagem') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('maquinas') }}">Maquinas</a></li>{% endif %}
+                        {% if has_page_access('produtos') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('produtos') }}">Produtos</a></li>{% endif %}
+                        {% if has_page_access('tipos_tecidos') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('tipos_tecidos') }}">Tipos de Tecido</a></li>{% endif %}
+                        {% if has_page_access('funcionarios_tecelagem') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('funcionarios') }}">Funcionários</a></li>{% endif %}
+                        {% endif %}
+
+                        {% if has_page_access('relatorios') or has_page_access('relatorio_premiacoes') or has_page_access('historico') %}
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Relatórios Tecelagem Bag</li>
+                        {% if has_page_access('relatorios') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('relatorios') }}">Dashboard</a></li>{% endif %}
+                        {% if has_page_access('relatorio_premiacoes') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('relatorio_premiacoes') }}">Premiações</a></li>{% endif %}
+                        {% if has_page_access('historico') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('historico') }}">Histórico</a></li>{% endif %}
+                        <li class="nav-item" style="padding-left: 20px;"><a href="#">Exportar</a></li>
+                        {% endif %}
+
+                        {% if has_page_access('paradas_polijuta') %}
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Manutenção Tecelagem Bag</li>
+                        <li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('paradas_polijuta') }}">Paradas de Máquinas</a></li>
+                        {% endif %}
+                        {% endif %}
+
+
+                        <!-- TECELAGEM LEVE -->
+                        {% if has_page_access('leituras_tec_leve') or has_page_access('metas_tec_leve') or has_page_access('relatorios_tec_leve') or has_page_access('relatorio_premiacoes_tec_leve') or has_page_access('historico_tec_leve') or has_page_access('maquinas_tec_leve') or has_page_access('produtos') or has_page_access('tipos_tecidos') or has_page_access('funcionarios_tecelagem') %}
+                        <li class="nav-item nav-section-parent">TECELAGEM LEVE</li>
+
+                        {% if has_page_access('leituras_tec_leve') or has_page_access('metas_tec_leve') %}
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Produção Tecelagem Leve</li>
+                        {% if has_page_access('leituras_tec_leve') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('leituras_tec_leve') }}">Leituras do Contador</a></li>{% endif %}
+                        {% if has_page_access('metas_tec_leve') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('metas_tec_leve') }}">Metas</a></li>{% endif %}
+                        {% endif %}
+
+                        {% if has_page_access('maquinas_tec_leve') or has_page_access('produtos') or has_page_access('tipos_tecidos') or has_page_access('funcionarios_tec_leve') %}
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Recursos Tecelagem Leve</li>
+                        {% if has_page_access('maquinas_tec_leve') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('maquinas_tec_leve') }}">Maquinas</a></li>{% endif %}
+                        {% if has_page_access('produtos') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('produtos') }}">Produtos</a></li>{% endif %}
+                        {% if has_page_access('tipos_tecidos') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('tipos_tecidos') }}">Tipos de Tecido</a></li>{% endif %}
+                        {% if has_page_access('funcionarios_tecelagem') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('funcionarios') }}">Funcionários</a></li>{% endif %}
+                        {% endif %}
+
+                        {% if has_page_access('relatorios_tec_leve') or has_page_access('relatorio_premiacoes_tec_leve') or has_page_access('historico_tec_leve') %}
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Relatórios Tecelagem Leve</li>
+                        {% if has_page_access('relatorios_tec_leve') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('relatorios_tec_leve') }}">Dashboard</a></li>{% endif %}
+                        {% if has_page_access('relatorio_premiacoes_tec_leve') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('relatorio_premiacoes_tec_leve') }}">Premiações</a></li>{% endif %}
+                        {% if has_page_access('historico_tec_leve') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('historico_tec_leve') }}">Histórico</a></li>{% endif %}
+                        <li class="nav-item" style="padding-left: 20px;"><a href="#">Exportar</a></li>
+                        {% endif %}
+                        {% endif %}
+
+
+                        <!-- QUALIDADE POLIJUTA -->
+                        {% if has_page_access('nao_conforme_tecelagem') or has_page_access('ata_polijuta') %}
+                        <li class="nav-item nav-section-parent">QUALIDADE POLIJUTA</li>
+
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Qualidade</li>
+                        {% if has_page_access('nao_conforme_tecelagem') %}<li class="nav-item"><a href="{{ url_for('nao_conforme') }}">Liberação de Produto</a></li>{% endif %}
+                        {% if has_page_access('ata_polijuta') %}<li class="nav-item"><a href="{{ url_for('ata_polijuta') }}">Ata de Qualidade</a></li>{% endif %}
+                        {% endif %}
+
+
+                        <!-- MANUTENÇÃO POLIJUTA -->
+                        {% if has_page_access('paradas_all_polijuta') or has_page_access('manutencao_polijuta') or has_page_access('manuais_manutencao_polijuta') or has_page_access('mtbf_mttr_polijuta') %}
+                        <li class="nav-item nav-section-parent">MANUTENÇÃO POLIJUTA</li>
+
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Manutenção</li>
+                        {% if has_page_access('paradas_all_polijuta') %}<li class="nav-item"><a href="{{ url_for('paradas_all_polijuta') }}">Paradas de Máquinas</a></li>{% endif %}
+                        {% if has_page_access('manutencao_polijuta') %}<li class="nav-item"><a href="{{ url_for('manutencao_polijuta') }}">Manutenção Elétrica</a></li>{% endif %}
+                        {% if has_page_access('manuais_manutencao_polijuta') %}<li class="nav-item"><a href="{{ url_for('manuais_manutencao_polijuta') }}">Manuais</a></li>{% endif %}
+                        {% if has_page_access('mtbf_mttr_polijuta') %}<li class="nav-item"><a href="{{ url_for('mtbf_mttr_polijuta') }}">Gráficos e Relatórios</a></li>{% endif %}
+                        {% endif %}
+
+                        <!-- ACABAMENTO -->
+                        {% if has_page_access('lancamentos_acabamento') %}
+                        <li class="nav-item nav-section-parent">ACABAMENTO</li>
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Produção Acabamento</li>
+                        <li class="nav-item"><a href="{{ url_for('lancamentos_acabamento') }}">Lançamentos Acabamento</a></li>
+                        {% endif %}
+
+                        {% if has_page_access('maquinas_acabamento') or has_page_access('funcionarios_acabamento') %}
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Recursos Acabamento</li>
+                        {% if has_page_access('maquinas_acabamento') %}<li class="nav-item"><a href="{{ url_for('maquinas_acabamento') }}">Maquinas</a></li>{% endif %}
+                        {% if has_page_access('funcionarios_acabamento') %}<li class="nav-item"><a href="{{ url_for('funcionarios_acabamento') }}">Funcionários</a></li>{% endif %}
+                        {% endif %}
+
+                        {% if has_page_access('relatorios_acabamento') or has_page_access('relatorio_premiacoes_acabamento') or has_page_access('historico_acabamento') %}
+
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Relatórios Acabamento</li>
+                        {% if has_page_access('relatorios_acabamento') %}<li class="nav-item"><a href="{{ url_for('relatorios_acabamento') }}">Dashboard</a></li>{% endif %}
+                        {% if has_page_access('relatorio_premiacoes_acabamento') %}<li class="nav-item"><a href="{{ url_for('relatorio_premiacoes_acabamento') }}">Premiações</a></li>{% endif %}
+                        {% if has_page_access('historico_acabamento') %}<li class="nav-item"><a href="{{ url_for('historico_acabamento') }}">Histórico</a></li>{% endif %}
+                        {% endif %}
+
+                        <!-- EXTRUSÃO -->
+                        {% if has_page_access('producao_extrusao') or has_page_access('graficos_extrusao') or has_page_access('manutencao_extrusao') %}
+                        <li class="nav-item nav-section-parent">EXTRUSÃO</li>
+                        {% if has_page_access('producao_extrusao') %}
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Produção Extrusão</li>
+                        <li class="nav-item"><a href="{{ url_for('extrusao.producao_extrusao') }}">Controle de Consumo</a></li>
+                        <li class="nav-item"><a href="{{ url_for('extrusao.conversor_extrusao') }}">Conversor de Consumo</a></li>
+                        <li class="nav-item"><a href="{{ url_for('extrusao.residuo_extrusao') }}">Lançamento de Resíduo</a></li>
+                        {% endif %}
+                        {% if has_page_access('graficos_extrusao') %}
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Relatórios Extrusão</li>
+                        <li class="nav-item"><a href="{{ url_for('extrusao.graficos_extrusao') }}">Gráficos e Indicadores</a></li>
+                        {% endif %}
+                        {% if has_page_access('manutencao_extrusao') %}
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Manutenção Extrusão</li>
+                        <li class="nav-item"><a href="{{ url_for('extrusao.manutencao_extrusao') }}">Chamados Bobinadeiras</a></li>
+                        {% endif %}
+                        {% if has_page_access('historico_bobinadeiras_extrusao') %}
+                        <li class="nav-item"><a href="{{ url_for('extrusao.historico_bobinadeiras_extrusao') }}">Manutenção</a></li>
+                        {% endif %}
+                        {% endif %}
+
+                        <!-- SEGURANÇA DO TRABALHO -->
+                        {% if has_page_access('ata_seguranca') %}
+                        <li class="nav-item nav-section-parent">SEGURANÇA DO TRABALHO</li>
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Segurança do Trabalho</li>
+                        <li class="nav-item"><a href="{{ url_for('ata_seguranca') }}">Ata de Segurança</a></li>
+                        {% endif %}
+
+                        <!-- EXPEDIÇÃO -->
+                        {% if has_page_access('checklist_expedicao') or has_page_access('manutencao_expedicao') %}
+                        <li class="nav-item nav-section-parent">EXPEDIÇÃO</li>
+                        <li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('expedicao.checklist') }}">Checklist de Expedição</a></li>
+                        {% endif %}
+                    </ul>
+                </li>
+                <li><hr></li>
+                <!-- RAFIBAG -->
+                <li class="nav-section">
+                    <span class="nav-section-title"># RAFIBAG</span>
+                    <ul class="nav-submenu">
+                        {% if has_page_access('producao_celula_corte') %}
+                        <li class="nav-item nav-section-parent">PRODUÇÃO CÉLULA CORTE</li>
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Produção Célula Corte</li>
+                        <li class="nav-item"><a href="{{ url_for('producao_celula_corte') }}">Lançamentos</a></li>
+                        {% if has_page_access('refugos_rafibag') %}<li class="nav-item"><a href="{{ url_for('refugos_rafibag') }}">Refugos Corte</a></li>{% endif %}
+                        {% endif %}
+
+                        {% if has_page_access('paradas') or has_page_access('manutencao') or has_page_access('mtbf_mttr') %}
+                        <li class="nav-item nav-section-parent">MANUTENÇÃO RAFIBAG</li>
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Manutenção</li>
+                        {% if has_page_access('paradas') %}<li class="nav-item"><a href="{{ url_for('paradas') }}">Paradas de Máquinas</a></li>{% endif %}
+                        {% if has_page_access('manutencao') %}<li class="nav-item"><a href="{{ url_for('manutencao') }}">Manutenção</a></li>{% endif %}
+                        {% if has_page_access('mtbf_mttr') %}<li class="nav-item"><a href="/mtbf-mttr">MTBF & MTTR</a></li>{% endif %}
+                        {% endif %}
+                        
+                        {% if has_page_access('nao_conforme_rafibag') %}
+                        <li class="nav-item nav-section-parent">QUALIDADE RAFIBAG</li>
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Qualidade</li>
+                        <li class="nav-item"><a href="{{ url_for('nao_conforme_rafibag') }}">Liberação de Produto</a></li>
+                        {% if has_page_access('ata_rafibag') %}<li class="nav-item"><a href="{{ url_for('ata_rafibag') }}">Ata de Qualidade</a></li>{% endif %}
+                        {% endif %}
+
+                        {% if has_page_access('maquinas_rafibag') or has_page_access('funcionarios_rafibag') %}
+                        <li class="nav-item nav-section-parent">RECURSOS RAFIBAG</li>
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Recursos</li>
+                        {% if has_page_access('maquinas_rafibag') %}<li class="nav-item"><a href="{{ url_for('maquinas_rafibag') }}">Maquinas</a></li>{% endif %}
+                        {% if has_page_access('funcionarios_rafibag') %}<li class="nav-item"><a href="{{ url_for('funcionarios_rafibag') }}">Funcionários</a></li>{% endif %}
+                        {% endif %}
+
+                        {% if has_page_access('ata_seguranca_rafibag') %}
+                        <li class="nav-item nav-section-parent">SEGURANÇA RAFIBAG</li>
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Segurança do Trabalho</li>
+                        <li class="nav-item"><a href="{{ url_for('ata_seguranca_rafibag') }}">Ata de Segurança</a></li>
+                        {% endif %}
+
+                    </ul>
+                </li>
+                <li><hr></li>
+                <!-- SUPRA -->
+                <li class="nav-section">
+                    <span class="nav-section-title"># SUPRA</span>
+                    <ul class="nav-submenu">
+                        <!-- TECELAGEM BAG -->
+                        {% if has_page_access('leituras_supra') or has_page_access('metas_supra') or has_page_access('relatorios_supra') or has_page_access('relatorio_premiacoes_supra') or has_page_access('historico_supra') or has_page_access('maquinas_supra') or has_page_access('produtos_supra') or has_page_access('tipos_tecidos_supra') or has_page_access('funcionarios_supra') or has_page_access('aparas_supra') %}
+                        <li class="nav-item nav-section-parent"> TECELAGEM BAG</li>
+                        
+                        {% if has_page_access('leituras_supra') or has_page_access('metas_supra') or has_page_access('aparas_supra') %}
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Produção Tecelagem Bag</li>
+                        {% if has_page_access('leituras_supra') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('leituras_supra') }}">Leituras do Contador</a></li>{% endif %}
+                        {% if has_page_access('metas_supra') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('metas_supra') }}">Metas</a></li>{% endif %}
+                        {% if has_page_access('aparas_supra') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('aparas_supra_page') }}">Lançamento de Aparas</a></li>{% endif %}
+                        {% endif %}
+                        
+                        {% if has_page_access('maquinas_supra') or has_page_access('produtos_supra') or has_page_access('tipos_tecidos_supra') or has_page_access('funcionarios_supra') %}
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Recursos Tecelagem Bag</li>
+                        {% if has_page_access('maquinas_supra') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('maquinas_supra') }}">Maquinas</a></li>{% endif %}
+                        {% if has_page_access('produtos_supra') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('produtos_supra') }}">Produtos</a></li>{% endif %}
+                        {% if has_page_access('tipos_tecidos_supra') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('tipos_tecidos_supra') }}">Tipos de Tecido</a></li>{% endif %}
+                        {% if has_page_access('funcionarios_supra') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('funcionarios_supra') }}">Funcionários</a></li>{% endif %}
+                        {% endif %}
+                        
+                        {% if has_page_access('relatorios_supra') or has_page_access('relatorio_premiacoes_supra') or has_page_access('historico_supra') %}
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Relatórios Tecelagem Bag</li>
+                        {% if has_page_access('relatorios_supra') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('relatorios_supra') }}">Dashboard</a></li>{% endif %}
+                        {% if has_page_access('relatorio_premiacoes_supra') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('relatorio_premiacoes_supra') }}">Premiações</a></li>{% endif %}
+                        {% if has_page_access('historico_supra') %}<li class="nav-item" style="padding-left: 20px;"><a href="{{ url_for('historico_supra') }}">Histórico</a></li>{% endif %}
+                        {% endif %}
+                        {% endif %}
+                        
+                        <!-- QUALIDADE SUPRA -->
+                        {% if has_page_access('ata_supra') or has_page_access('nao_conforme_supra') %}
+                        <li class="nav-item nav-section-parent">QUALIDADE SUPRA</li>
+                        <li class="nav-item nav-subtitle" style="padding-left: 20px;">Qualidade</li>
+                        {% if has_page_access('ata_supra') %}<li class="nav-item"><a href="{{ url_for('ata_supra') }}">Ata de qualidade</a></li>{% endif %}
+                        {% if has_page_access('nao_conforme_supra') %}<li class="nav-item"><a href="{{ url_for('nao_conforme_supra') }}">Liberação de Produto</a></li>{% endif %}
+                        {% endif %}
+                    </ul>
+                </li>
+                <!-- Configuração -->
+                {% if current_user.admin %}
+                <li class="nav-section">
+                    <span class="nav-section-title"># Configuração</span>
+                    <ul class="nav-submenu">
+                        <li class="nav-item"><a href="{{ url_for('users_page') }}">Usuários</a></li>
+                    </ul>
+                </li>
+                {% endif %}
+            </ul>
+            
+            <!-- User -->
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name-footer">{{ current_user.nome_completo or current_user.username }}</span>
+                        <span class="user-status">Online</span>
+                    </div>
+                    <button class="user-menu-btn">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+                <div class="system-info">
+                    <span>v1.546.2 • Sistema de Produção</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Page Content -->
+            <div class="page-content">
+                {% block content %}
+                {% endblock %}
+            </div>
+        </main>
+
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    </div>
+
+    <!-- Modal Popup -->
+    <div id="popup-modal-overlay" class="popup-modal-overlay" style="display: none;">
+        <div class="popup-modal">
+            <div class="popup-modal-header">
+                <i class="popup-modal-icon fas fa-info-circle"></i>
+                <span class="popup-modal-title">Mensagem</span>
+            </div>
+            <div class="popup-modal-body">
+                <p id="popup-modal-message"></p>
+            </div>
+            <div class="popup-modal-footer">
+                <button class="popup-modal-btn" id="popup-modal-ok">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app-base.js') }}?v=20261028"></script>
+    
+    <!-- Popup Modal Script -->
+    <script>
+        function showPopup(message, type = 'info', title = 'Mensagem') {
+            const overlay = document.getElementById('popup-modal-overlay');
+            const messageEl = document.getElementById('popup-modal-message');
+            const iconEl = overlay.querySelector('.popup-modal-icon');
+            const titleEl = overlay.querySelector('.popup-modal-title');
+            
+            // Definir mensagem e título (usar innerHTML para permitir formatação)
+            messageEl.innerHTML = message.replace(/\n/g, '<br>');
+            titleEl.textContent = title;
+            
+            // Definir ícone e cor baseado no tipo
+            iconEl.className = 'popup-modal-icon fas ';
+            if (type === 'error') {
+                iconEl.classList.add('fa-exclamation-circle');
+                iconEl.style.color = '#dc3545';
+            } else if (type === 'success') {
+                iconEl.classList.add('fa-check-circle');
+                iconEl.style.color = '#28a745';
+            } else if (type === 'warning') {
+                iconEl.classList.add('fa-exclamation-triangle');
+                iconEl.style.color = '#ffc107';
+            } else {
+                iconEl.classList.add('fa-info-circle');
+                iconEl.style.color = '#17a2b8';
+            }
+            
+            // Mostrar modal
+            overlay.style.display = 'flex';
+            setTimeout(() => overlay.classList.add('show'), 10);
+            
+            // Focar no botão OK
+            document.getElementById('popup-modal-ok').focus();
+        }
+        
+        function closePopup() {
+            const overlay = document.getElementById('popup-modal-overlay');
+            overlay.classList.remove('show');
+            setTimeout(() => overlay.style.display = 'none', 300);
+        }
+        
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            const okBtn = document.getElementById('popup-modal-ok');
+            const overlay = document.getElementById('popup-modal-overlay');
+            
+            okBtn.addEventListener('click', closePopup);
+            
+            // Fechar ao clicar fora do modal
+            overlay.addEventListener('click', function(e) {
+                if (e.target === overlay) {
+                    closePopup();
+                }
+            });
+            
+            // Fechar com ESC
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && overlay.style.display === 'flex') {
+                    closePopup();
+                }
+            });
+            
+            // Fechar com Enter
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && overlay.style.display === 'flex') {
+                    closePopup();
+                }
+            });
+        });
+    </script>
+    
+    <!-- Sistema de Detecção de Inatividade e Verificação de Sessão -->
+    <script>
+        // Configurações
+        const INACTIVITY_TIMEOUT = 30 * 60 * 1000; // 30 minutos em millisegundos
+        const SESSION_CHECK_INTERVAL = 30000; // Verificar sessão a cada 30 segundos
+        
+        let lastActivityTime = Date.now();
+        let inactivityTimer = null;
+        let sessionCheckTimer = null;
+        let isCheckingSession = false;
+        let sessionExpiredHandled = false;
+
+        // Atualizar timestamp de última atividade
+        function resetInactivityTimer() {
+            lastActivityTime = Date.now();
+        }
+
+        // Monitorar eventos de atividade do usuário
+        const activityEvents = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
+        
+        activityEvents.forEach(function(eventName) {
+            document.addEventListener(eventName, resetInactivityTimer, true);
+        });
+
+        // Verificar inatividade e expirar sessão quando necessário
+        function verificarInatividade() {
+            const inactiveTime = Date.now() - lastActivityTime;
+            
+            if (inactiveTime >= INACTIVITY_TIMEOUT) {
+                // Usuário inativo por 30 minutos - deslogar
+                console.log('Inatividade detectada. Tempo inativo:', Math.floor(inactiveTime / 60000), 'minutos');
+                expirarSessao('Sua sessão expirou por inatividade. Você será redirecionado para o login.');
+            }
+        }
+
+        // Verificar se o backend ainda considera a sessão ativa
+        function verificarSessaoBackend() {
+            if (isCheckingSession || sessionExpiredHandled) {
+                return;
+            }
+
+            isCheckingSession = true;
+
+            fetch('/api/check-session', {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: {
+                    'Cache-Control': 'no-cache'
+                }
+            })
+            .then(response => {
+                // Se retornou 401, a sessão expirou
+                if (response.status === 401) {
+                    console.log('Sessão expirou (401). Redirecionando para login...');
+                    expirarSessao('Sua sessão expirou. Você será redirecionado para o login.');
+                    return null;
+                }
+                
+                if (!response.ok) {
+                    throw new Error('Erro ao verificar sessão');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (!data) return; // Já tratado no if acima
+                
+                if (!data.authenticated) {
+                    // Sessão expirada no backend
+                    console.log('Sessão expirada no backend. Redirecionando para login...');
+                    expirarSessao('Sua sessão expirou. Você será redirecionado para o login.');
+                }
+            })
+            .catch(error => {
+                console.error('Erro ao verificar sessão:', error);
+                // Em caso de erro de rede ou outro erro, considerar sessão expirada
+                expirarSessao('Erro ao verificar sessão. Você será redirecionado para o login.');
+            })
+            .finally(() => {
+                isCheckingSession = false;
+            });
+        }
+
+        // Expirar sessão e redirecionar para login
+        function expirarSessao(mensagem) {
+            if (sessionExpiredHandled) {
+                return; // Evitar múltiplos redirecionamentos
+            }
+            
+            sessionExpiredHandled = true;
+            
+            // Limpar timers
+            if (inactivityTimer) {
+                clearInterval(inactivityTimer);
+            }
+            if (sessionCheckTimer) {
+                clearInterval(sessionCheckTimer);
+            }
+            
+            // Salvar URL atual para redirecionar depois do login
+            const currentPath = window.location.pathname + window.location.search;
+            if (currentPath !== '/login' && currentPath !== '/logout') {
+                sessionStorage.setItem('redirect_after_login', currentPath);
+            }
+            
+            // Mostrar mensagem ao usuário
+            if (typeof mostrarErro === 'function') {
+                mostrarErro(mensagem);
+            } else {
+                showPopup(mensagem, 'warning', 'Sessão Expirada');
+            }
+            
+            // Redirecionar para login após um pequeno delay
+            setTimeout(() => {
+                window.location.href = '/login?next=' + encodeURIComponent(currentPath);
+            }, 500);
+        }
+
+        // Inicializar sistema quando a página carregar
+        document.addEventListener('DOMContentLoaded', function() {
+            // Limpar flag de redirecionamento se a página carregou com sucesso
+            if (sessionStorage.getItem('redirect_after_login')) {
+                sessionStorage.removeItem('redirect_after_login');
+            }
+            
+            // Resetar timestamp de atividade
+            resetInactivityTimer();
+            
+            // Verificar inatividade a cada 1 segundo
+            inactivityTimer = setInterval(verificarInatividade, 1000);
+            
+            // Verificar sessão no backend periodicamente
+            verificarSessaoBackend(); // Verificar imediatamente
+            sessionCheckTimer = setInterval(verificarSessaoBackend, SESSION_CHECK_INTERVAL);
+            
+            // Verificar também quando a página voltar a ter foco
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) {
+                    verificarSessaoBackend();
+                }
+            });
+            
+            // Verificar quando a janela recuperar o foco
+            window.addEventListener('focus', function() {
+                verificarSessaoBackend();
+            });
+        });
+
+        // Limpar timers ao sair da página
+        window.addEventListener('beforeunload', function() {
+            if (inactivityTimer) {
+                clearInterval(inactivityTimer);
+            }
+            if (sessionCheckTimer) {
+                clearInterval(sessionCheckTimer);
+            }
+        });
+    </script>
+    
+    {% block scripts %}
+    {% endblock %}
+</body>
+</html>
