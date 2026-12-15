@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+    <i class="fa-solid fa-tape"></i>
+        Recursos
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fa-solid fa-tape"></i>
+    <span>Tipos de Tecidos</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fa-solid fa-tape"></i> Tipos de Tecidos</h2>
+    <div class="header-actions">
+        <button class="btn btn-primary" onclick="openTipoTecidoModal()">
+            <i class="fa-solid fa-tape"></i>
+            Novo Tipo
+        </button>
+    </div>
+</div>
+
+<div class="dashboard-cards">
+    <div class="dashboard-card">
+        <div class="card-icon success">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="tipos-ativos">-</h3>
+            <p>Tipos Ativos</p>
+        </div>
+    </div>
+    <div class="dashboard-card">
+        <div class="card-icon warning">
+            <i class="fas fa-pause-circle"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="tipos-inativos">-</h3>
+            <p>Tipos Inativos</p>
+        </div>
+    </div>
+    <div class="dashboard-card">
+        <div class="card-icon info">
+            <i class="fas fa-th"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="tipos-total">-</h3>
+            <p>Total de Tipos</p>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-filter"></i>
+            Filtros
+        </h3>
+    </div>
+    <div class="card-content">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="filtro-busca">Buscar</label>
+                <input type="text" id="filtro-busca" placeholder="Nome, código ou descrição...">
+            </div>
+            <div class="form-group">
+                <label for="filtro-categoria">Categoria</label>
+                <select id="filtro-categoria">
+                    <option value="">Todas</option>
+                    <option value="CORPO">Corpo</option>
+                    <option value="FUNDO">Fundo</option>
+                    <option value="PAINEL">Painel</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="filtro-ativo">Status</label>
+                <select id="filtro-ativo">
+                    <option value="">Todos</option>
+                    <option value="true">Ativos</option>
+                    <option value="false">Inativos</option>
+                </select>
+            </div>
+            <div class="form-group" style="display: flex; align-items: flex-end;">
+                <button class="btn btn-secondary" onclick="aplicarFiltros()">
+                    <i class="fas fa-search"></i>
+                    Buscar
+                </button>
+                <button class="btn btn-secondary" onclick="limparFiltros()" style="margin-left: 8px;">
+                    <i class="fas fa-redo"></i>
+                    Limpar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Tipos de Tecidos -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-list"></i>
+            Lista de Tipos de Tecidos
+        </h3>
+    </div>
+    <div class="card-content">
+        <div id="tipos-tecidos-grid" class="grid-container">
+            <!-- Tipos serão carregados aqui -->
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Novo/Editar Tipo de Tecido -->
+<div id="tipo-tecido-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modal-title">
+                <i class="fas fa-palette"></i>
+                Novo Tipo de Tecido
+            </h3>
+            <button class="modal-close" onclick="closeTipoTecidoModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form id="tipo-tecido-form" class="modal-form">
+            <input type="hidden" id="tipo-id">
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tipo-nome">Nome *</label>
+                    <input type="text" id="tipo-nome" name="nome" required maxlength="100">
+                    <span class="form-help">Ex: CORPO 90, FUNDO 100, PAINEL</span>
+                </div>
+                <div class="form-group">
+                    <label for="tipo-codigo">Código *</label>
+                    <input type="text" id="tipo-codigo" name="codigo" required maxlength="20">
+                    <span class="form-help">Identificador único do tipo</span>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tipo-categoria">Categoria</label>
+                    <select id="tipo-categoria" name="categoria">
+                        <option value="">Selecionar</option>
+                        <option value="CORPO">Corpo</option>
+                        <option value="FUNDO">Fundo</option>
+                        <option value="PAINEL">Painel</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="tipo-ativo">Status</label>
+                    <select id="tipo-ativo" name="ativo">
+                        <option value="true">Ativo</option>
+                        <option value="false">Inativo</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="tipo-descricao">Descrição</label>
+                <textarea id="tipo-descricao" name="descricao" placeholder="Descrição do tipo de tecido..." maxlength="500"></textarea>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tipo-gramatura-min">Gramatura Mínima (g/m²)</label>
+                    <input type="number" id="tipo-gramatura-min" name="gramatura_minima" 
+                           step="0.01" min="0" placeholder="Ex: 160">
+                </div>
+                <div class="form-group">
+                    <label for="tipo-gramatura-max">Gramatura Máxima (g/m²)</label>
+                    <input type="number" id="tipo-gramatura-max" name="gramatura_maxima" 
+                           step="0.01" min="0" placeholder="Ex: 300">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group"> 
+                    <label for="tipo-largura">Largura Nominal (m)</label>
+                    <input type="number" id="tipo-largura" name="largura_nominal" 
+                           step="0.001" min="0" placeholder="Ex: 1.5">
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeTipoTecidoModal()">
+                    <i class="fas fa-times"></i>
+                    Cancelar
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Salvar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal de Confirmação de Exclusão -->
+<div id="confirm-delete-modal" class="modal">
+    <div class="modal-content" style="max-width: 400px;">
+        <div class="modal-header">
+            <h3>
+                <i class="fas fa-exclamation-triangle" style="color: var(--error-color);"></i>
+                Confirmar Exclusão
+            </h3>
+            <button class="modal-close" onclick="closeConfirmDeleteModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-form">
+            <p>Tem certeza que deseja excluir o tipo de tecido <strong id="delete-tipo-name"></strong>?</p>
+            <p style="color: var(--text-muted); font-size: 12px;">
+                <i class="fas fa-info-circle"></i>
+                Esta ação não pode ser desfeita.
+            </p>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeConfirmDeleteModal()">
+                    <i class="fas fa-times"></i>
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-error" onclick="confirmDeleteTipoTecido()">
+                    <i class="fas fa-trash"></i>
+                    Excluir
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tipos_tecidos.js') }}"></script>
+{% endblock %}

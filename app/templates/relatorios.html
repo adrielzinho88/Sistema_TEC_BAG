@@ -1,0 +1,530 @@
+<!-- Modal de Eficiência por Máquina -->
+<div id="modal-eficiencia-maquina" class="modal">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h3 id="modal-eficiencia-maquina-title"><i class="fas fa-percentage"></i> Eficiência da Máquina</h3>
+            <button class="modal-close" onclick="closeModal('modal-eficiencia-maquina')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div id="eficiencia-maquina-loading" class="loading-state">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Carregando detalhes...</p>
+            </div>
+            <div id="eficiencia-maquina-content" style="display: none;">
+                <!-- Informações Gerais -->
+                <div id="eficiencia-maquina-info" style="margin-bottom: 1.5rem;"></div>
+                
+                <!-- Grid de Métricas -->
+                <div id="eficiencia-maquina-metricas" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;"></div>
+                
+                <!-- Análise Comparativa -->
+                <div id="eficiencia-maquina-analise" style="background: #f8f9fa; padding: 1rem; border-radius: 8px; border-left: 4px solid #4A90E2;"></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('modal-eficiencia-maquina')">
+                <i class="fas fa-times"></i>
+                Fechar
+            </button>
+        </div>
+    </div>
+</div>
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-chart-bar"></i>
+        Relatórios
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-chart-pie"></i>
+    <span>Dashboard</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="header-left">
+        <h2><i class="fas fa-file-chart-pie"></i> Dashboard e Relatórios</h2>
+        <div class="header-subtitle">
+            <span id="periodo-atual">Carregando...</span>
+            <span id="data-source-info" style="margin-left: 15px; font-size: 12px; color: var(--success-color); display: none;">
+                <i class="fas fa-database"></i> Dados reais do sistema
+            </span>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button class="btn btn-primary" onclick="exportData()">
+            <i class="fas fa-download"></i>
+            Exportar Dados
+        </button>
+    </div>
+</div>
+
+<!-- Barra de Filtros de Período e Turnos -->
+<div class="periodo-filter-bar">
+    <div class="periodo-filter-content">
+        <div class="periodo-filter-label">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Período:</span>
+        </div>
+        <div class="periodo-filter-inputs">
+            <select id="periodo-filter" class="periodo-select">
+                <option value="hoje">Hoje</option>
+                <option value="ontem">Ontem</option>
+                <option value="7">Últimos 7 dias</option>
+                <option value="15">Últimos 15 dias</option>
+                <option value="30" selected>Últimos 30 dias</option>
+                <option value="60">Últimos 60 dias</option>
+                <option value="90">Últimos 90 dias</option>
+                <option value="semana_atual">Semana atual</option>
+                <option value="semana_passada">Semana passada</option>
+                <option value="mes_atual">Mês atual</option>
+                <option value="mes_passado">Mês passado</option>
+                <option value="personalizado">Período personalizado</option>
+            </select>
+        </div>
+        <div class="turno-filter">
+            <span class="turno-filter-label">
+                <i class="fas fa-clock"></i>
+                Selecione os Turnos:
+            </span>
+            <select id="Turno" class="periodo-select">
+                <option value="">Todos os Turnos</option>
+                <option value="turno a">Turno A</option>
+                <option value="turno b">Turno B</option>
+                <option value="turno c">Turno C</option>
+                {% if page_setor == 'SUPRA' %}
+                <option value="comercial">Horário Comercial</option>
+                {% endif %}
+            </select>
+        </div>
+        <div class="periodo-filter-actions">
+            <button type="button" id="refresh-dashboard" class="btn-filtro btn-filtro-aplicar" title="Atualizar dados">
+                <i class="fas fa-sync-alt"></i>
+                Atualizar
+            </button>
+        </div>
+    </div>
+    
+    <!-- Período Personalizado -->
+    <div class="custom-period" id="custom-period" style="display: none;">
+        <div class="periodo-filter-inputs">
+            <input type="date" id="data-inicio" class="periodo-input" placeholder="Data inicial" />
+            <span class="periodo-separator">até</span>
+            <input type="date" id="data-fim" class="periodo-input" placeholder="Data final" />
+        </div>
+        <div class="periodo-filter-actions">
+            <button type="button" id="aplicar-periodo" class="btn-filtro btn-filtro-aplicar">
+                <i class="fas fa-search"></i>
+                Aplicar
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-cards">
+    <div class="dashboard-card" onclick="showDetalhesProducao('total')" style="cursor: pointer;" title="Clique para ver detalhes">
+        <div class="card-icon primary">
+            <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="producao-total">-</h3>
+            <p>Produção Total (m)</p>
+        </div>
+    </div>
+    <div class="dashboard-card" onclick="showDetalhesProducao('total-kg')" style="cursor: pointer;" title="Clique para ver detalhes">
+        <div class="card-icon primary" style="background: #2E7D32;">
+            <i class="fas fa-weight-hanging"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="producao-total-kg-card">-</h3>
+            <p>Produção Total (kg)</p>
+        </div>
+    </div>
+    <div class="dashboard-card">
+        <div class="card-icon info" style="background: #0258d1;">
+            <i class="fas fa-square"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="producao-corpo">-</h3>
+            <p>Produção Corpo (m)</p>
+        </div>
+    </div>
+    <div class="dashboard-card">
+        <div class="card-icon info" style="background: #5FA8D3;">
+            <i class="fas fa-weight-hanging"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="producao-corpo-kg-card">-</h3>
+            <p>Produção Corpo (kg)</p>
+        </div>
+    </div>
+    <div class="dashboard-card">
+        <div class="card-icon warning">
+            <i class="fas fa-circle"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="producao-fundo">-</h3>
+            <p>Produção Fundo (m)</p>
+        </div>
+    </div>
+    <div class="dashboard-card">
+        <div class="card-icon warning" style="background: #FFD700;">
+            <i class="fas fa-weight-hanging"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="producao-fundo-kg-card">-</h3>
+            <p>Produção Fundo (kg)</p>
+        </div>
+    </div>
+    <div class="dashboard-card" onclick="showDetalhesEficiencia()" style="cursor: pointer;" title="Clique para ver detalhes">
+        <div class="card-icon success">
+            <i class="fas fa-percentage"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="eficiencia">-</h3>
+            <p>Eficiência Geral</p>
+        </div>
+    </div>
+</div>
+
+<div class="charts-container">
+    
+    <div class="chart-card chart-card-full">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-chart-bar"></i>
+                Farol de Produção
+            </h3>
+            <div class="card-actions">
+                <select id="turno-filter-medias" class="periodo-select" style="margin-right: 100px;" onchange="loadMediasProducaoChart()">
+                    <option value="">Todos os Turnos</option>
+                    <option value="Turno A">Turno A</option>
+                    <option value="Turno B">Turno B</option>
+                    <option value="Turno C">Turno C</option>
+                    {% if page_setor == 'SUPRA' %}
+                    <option value="Comercial">Horário Comercial</option>
+                    {% endif %}
+                </select>
+                <button class="btn-icon" title="Atualizar" onclick="loadMediasProducaoChart()">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+        </div>
+        <div class="card-content">
+            <canvas id="chart-medias-producao" style="height: 400px; width: 100%;"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card chart-card-full">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-chart-line"></i>
+                Produção Diária Total
+            </h3>
+            <div class="card-actions">
+                <button class="btn-icon" title="Atualizar" onclick="initializeRelatorios()">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+            </div>
+        </div>
+        <div class="card-content">
+            <canvas id="chart-producao-diaria"></canvas>
+        </div>
+    </div>
+    
+    <div id="producao-maquinas-cards-anchor" class="producao-maquinas-cards-anchor"></div>
+    
+    <div class="chart-card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-chart-doughnut"></i>
+                Produção por Turno
+            </h3>
+        </div>
+        <div class="card-content">
+            <canvas id="chart-producao-turnos"></canvas>
+        </div>
+    </div>
+    
+    <div class="chart-card chart-card-full">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-chart-bar"></i>
+                Eficiência por Máquina no Período
+            </h3>
+        </div>
+        <div class="card-content">
+            <canvas id="chart-eficiencia-maquinas"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="info-cards-grid">
+    <div class="info-card">
+        <div class="info-icon success">
+            <i class="fas fa-industry"></i>
+        </div>
+        <div class="info-content">
+            <h4 id="total-maquinas">-</h4>
+            <p>Máquinas Cadastradas</p>
+        </div>
+    </div>
+    
+    <div class="info-card">
+        <div class="info-icon primary">
+            <i class="fas fa-play-circle"></i>
+        </div>
+        <div class="info-content">
+            <h4 id="maquinas-operando">-</h4>
+            <p>Máquinas Operando</p>
+        </div>
+    </div>
+    
+    <div class="info-card">
+        <div class="info-icon warning">
+            <i class="fas fa-pause-circle"></i>
+        </div>
+        <div class="info-content">
+            <h4 id="maquinas-paradas">-</h4>
+            <p>Máquinas Paradas</p>
+        </div>
+    </div>
+    
+    <div class="info-card">
+        <div class="info-icon info">
+            <i class="fas fa-list-ol"></i>
+        </div>
+        <div class="info-content">
+            <h4 id="total-leituras">-</h4>
+            <p>Total de Leituras</p>
+        </div>
+    </div>
+</div>
+
+<!-- Seção de Operadores em Treinamento -->
+<div class="operadores-treinamento-section" style="margin: 30px 0;">
+    <div class="section-header">
+        <h3 style="display: flex; align-items: center; gap: 10px; color: var(--text-color); font-size: 20px; margin: 0;">
+            <i class="fas fa-graduation-cap" style="color: var(--primary-color);"></i>
+            Evolução de Operadores em Treinamento
+        </h3>
+        <button class="btn-icon" title="Atualizar" onclick="refreshOperadoresTreinamento()">
+            <i class="fas fa-sync-alt"></i>
+        </button>
+    </div>
+    
+    <div id="operadores-treinamento-container" class="operadores-treinamento-cards" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; margin-top: 20px;">
+        <!-- Cards de operadores em treinamento serão inseridos aqui dinamicamente -->
+    </div>
+    
+    <div id="operadores-treinamento-empty" style="display: none; text-align: center; padding: 40px; color: var(--text-secondary);">
+        <i class="fas fa-user-graduate" style="font-size: 48px; opacity: 0.3; margin-bottom: 15px;"></i>
+        <p style="font-size: 16px;">Nenhum operador em treinamento no período selecionado</p>
+    </div>
+</div>
+
+<!-- Modal de Produção -->
+<div id="modal-producao" class="modal">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h3 id="modal-producao-title">Detalhes de Produção</h3>
+            <button class="modal-close" onclick="closeModal('modal-producao')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div id="producao-loading" class="loading-state">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Carregando detalhes...</p>
+            </div>
+            
+            <div id="producao-content" style="display: none;">
+                <!-- Cards de Resumo -->
+                <div class="detalhes-summary">
+                    <div class="detail-card">
+                        <div class="detail-icon primary">
+                            <i class="fas fa-ruler"></i>
+                        </div>
+                        <div class="detail-info">
+                            <h4 id="prod-total-metros">-</h4>
+                            <p>Total (metros)</p>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-icon success">
+                            <i class="fas fa-weight-hanging"></i>
+                        </div>
+                        <div class="detail-info">
+                            <h4 id="prod-total-kg">-</h4>
+                            <p>Total (kg)</p>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-icon info">
+                            <i class="fas fa-industry"></i>
+                        </div>
+                        <div class="detail-info">
+                            <h4 id="prod-maquinas">-</h4>
+                            <p>Máquinas</p>
+                        </div>
+                    </div>
+                    <div class="detail-card">
+                        <div class="detail-icon warning">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="detail-info">
+                            <h4 id="prod-turnos">-</h4>
+                            <p>Turnos</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs de Detalhes -->
+                <div class="detalhes-tabs">
+                    <button class="tab-btn active" data-tab="evolucao-diaria">
+                        <i class="fas fa-chart-line"></i>
+                        Evolução Diária
+                    </button>
+                    <button class="tab-btn" data-tab="por-maquina">
+                        <i class="fas fa-chart-bar"></i>
+                        Por Máquina
+                    </button>
+                    <button class="tab-btn" data-tab="por-turno">
+                        <i class="fas fa-chart-pie"></i>
+                        Por Turno
+                    </button>
+                </div>
+
+                <!-- Conteúdo das Tabs -->
+                <div class="tab-content active" id="tab-evolucao-diaria">
+                    <div class="chart-container">
+                        <canvas id="chart-prod-diaria"></canvas>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-por-maquina">
+                    <div class="chart-container" style="min-height: 400px;">
+                        <canvas id="chart-prod-maquinas" style="height: 350px !important;"></canvas>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-por-turno">
+                    <div class="chart-container">
+                        <canvas id="chart-prod-turnos"></canvas>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-tabela-detalhada">
+                    <!-- Tabela Detalhada removida -->
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('modal-producao')">
+                <i class="fas fa-times"></i>
+                Fechar
+            </button>
+            <button class="btn btn-primary" onclick="exportarProducao()">
+                <i class="fas fa-download"></i>
+                Exportar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Eficiência -->
+<div id="modal-eficiencia" class="modal">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h3 id="modal-eficiencia-title"><i class="fas fa-percentage"></i> Detalhes da Eficiência Geral</h3>
+            <button class="modal-close" onclick="closeModal('modal-eficiencia')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div id="eficiencia-loading" class="loading-state">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Carregando detalhes...</p>
+            </div>
+            
+            <div id="eficiencia-content" style="display: none;">
+                <!-- Tabs de Detalhes -->
+                <div class="detalhes-tabs">
+                    <button class="tab-btn active" data-tab="por-turno">
+                        <i class="fas fa-clock"></i>
+                        Por Turno
+                    </button>
+                    <button class="tab-btn" data-tab="por-operador">
+                        <i class="fas fa-user"></i>
+                        Todos Operadores
+                    </button>
+                    <button class="tab-btn" data-tab="operador-por-data">
+                        <i class="fas fa-user-clock"></i>
+                        Operador por Data
+                    </button>
+                </div>
+
+                <!-- Conteúdo das Tabs -->
+                <div class="tab-content active" id="tab-por-turno">
+                    <div class="turnos-grid">
+                        <div class="turno-chart-section">
+                            <h4 class="turno-title turno-a"><i class="fas fa-sun"></i> Turno A</h4>
+                            <div class="chart-container">
+                                <canvas id="chart-turno-a"></canvas>
+                            </div>
+                        </div>
+                        <div class="turno-chart-section">
+                            <h4 class="turno-title turno-b"><i class="fas fa-cloud-sun"></i> Turno B</h4>
+                            <div class="chart-container">
+                                <canvas id="chart-turno-b"></canvas>
+                            </div>
+                        </div>
+                        <div class="turno-chart-section">
+                            <h4 class="turno-title turno-c"><i class="fas fa-moon"></i> Turno C</h4>
+                            <div class="chart-container">
+                                <canvas id="chart-turno-c"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="tab-por-operador">
+                    <div class="chart-container">
+                        <canvas id="chart-detalhe-operadores"></canvas>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="tab-operador-por-data">
+                    <div class="chart-container">
+                        <canvas id="chart-operador-por-data"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('modal-eficiencia')">
+                <i class="fas fa-times"></i>
+                Fechar
+            </button>
+            <button class="btn btn-primary" onclick="exportDetalhes()">
+                <i class="fas fa-download"></i>
+                Exportar
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>window.PAGE_SETOR = "{{ page_setor or '' }}";</script>
+<script src="{{ url_for('static', filename='js/relatorios.js') }}"></script>
+<script src="{{ url_for('static', filename='js/relatorios-modal.js') }}"></script>
+{% endblock %}

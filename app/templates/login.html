@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>{{ page_title }} - Sistema TEC.BAG</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body class="login-page">
+    <div class="login-shell">
+        <div class="login-card">
+            <div class="login-brand">
+                <div class="login-icon">
+                    <i class="fas fa-industry"></i>
+                </div>
+                <div>
+                    <h1>Sistema de Produção</h1>
+                    <p>Polijuta, Supra e Rafibag</p>
+                </div>
+            </div>
+
+            {% with messages = get_flashed_messages(category_filter=['error']) %}
+            {% if messages %}
+            <div class="login-alert">
+                {{ messages[0] }}
+            </div>
+            {% endif %}
+            {% endwith %}
+            <p class="login-description" style="margin-bottom: 20px; font-size: 1.1em; color: #0c1724;">Faça login para acessar o sistema</p>
+
+            <form method="post" class="login-form">
+                <label class="login-label" for="username">Usuário</label>
+                <input class="login-input" id="username" name="username" type="text" autocomplete="username" required>
+
+                <label class="login-label" for="password">Senha</label>
+                <input class="login-input" id="password" name="password" type="password" autocomplete="current-password" required>
+                <button class="login-button" type="submit">Entrar</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // Verificar se veio de uma sessão expirada
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const nextUrl = urlParams.get('next');
+            
+            // Se há um redirecionamento pendente, mostrar mensagem
+            if (nextUrl && sessionStorage.getItem('redirect_after_login')) {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'login-alert';
+                alertDiv.textContent = 'Sua sessão expirou. Por favor, faça login novamente.';
+                alertDiv.style.backgroundColor = '#ffc107';
+                alertDiv.style.color = '#000';
+                
+                const form = document.querySelector('.login-form');
+                form.parentNode.insertBefore(alertDiv, form);
+            }
+            
+            // Focar no campo de usuário
+            document.getElementById('username').focus();
+        });
+    </script>
+
+</body>
+</html>

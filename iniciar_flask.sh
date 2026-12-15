@@ -19,7 +19,7 @@ fi
 if [ -z "$DATABASE_URL" ]; then
     echo "ERRO: DATABASE_URL não configurada."
     echo "Crie um arquivo .env com a linha:"
-    echo "  DATABASE_URL=postgresql://usuario:senha@localhost:5432/TEC_BAG.PSQL"
+    echo "  DATABASE_URL=postgresql://usuario:senha@localhost:5432/nome_banco"
     exit 1
 fi
 

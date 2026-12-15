@@ -9,7 +9,14 @@ timeout /t 2 /nobreak >nul
 
 echo.
 echo Configurando variavel de ambiente DATABASE_URL...
-set DATABASE_URL=postgresql://postgres:i7bu432026@localhost:5432/TEC_BAG.PSQL
+if not defined DATABASE_URL (
+    echo ERRO: Configure DATABASE_URL antes de iniciar.
+    exit /b 1
+)
+if not defined SECRET_KEY (
+    echo ERRO: Configure SECRET_KEY antes de iniciar.
+    exit /b 1
+)
 echo DATABASE_URL configurada!
 
 echo.

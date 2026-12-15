@@ -1,0 +1,447 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-chart-bar"></i>
+        Relatórios
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-history"></i>
+    <span>Histórico de Leituras</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-history"></i> Histórico de Leituras</h2>
+    <div class="header-actions">
+        <button class="btn btn-secondary" onclick="toggleFiltros()">
+            <i class="fas fa-filter"></i>
+            <span id="filter-toggle-text">Mostrar Filtros</span>
+        </button>
+        <button class="btn btn-primary" onclick="exportarHistorico()">
+            <i class="fas fa-file-excel"></i>
+            Exportar Excel
+        </button>
+    </div>
+</div>
+
+<!-- Estatísticas Rápidas -->
+<div class="stats-grid" style="margin-bottom: 2rem;">
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <i class="fas fa-list-ol"></i>
+        </div>
+        <div class="stat-info">
+            <span class="stat-label">Total de Leituras</span>
+            <span class="stat-value" id="stat-total">-</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <i class="fas fa-calendar-day"></i>
+        </div>
+        <div class="stat-info">
+            <span class="stat-label">Últimas 24h</span>
+            <span class="stat-value" id="stat-hoje">-</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <i class="fas fa-ruler"></i>
+        </div>
+        <div class="stat-info">
+            <span class="stat-label">Produção Total</span>
+            <span class="stat-value" id="stat-producao">-</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #3ac368 0%, #18c5a5 100%);">
+            <i class="fas fa-percent"></i>
+        </div>
+        <div class="stat-info">
+            <span class="stat-label">Atingimento Médio</span>
+            <span class="stat-value" id="stat-meta">-</span>
+        </div>
+    </div>
+</div>
+
+<!-- Seção de Filtros (inicialmente oculta) -->
+<div class="card" id="filter-section" style="display: none; margin-bottom: 2rem;">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-filter"></i>
+            Filtros Avançados
+        </h3>
+    </div>
+    <div class="card-content">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="filtro-data-inicio"><i class="fas fa-calendar-alt"></i> Data Início</label>
+                <input type="date" id="filtro-data-inicio" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="filtro-data-fim"><i class="fas fa-calendar-alt"></i> Data Fim</label>
+                <input type="date" id="filtro-data-fim" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="filtro-maquina"><i class="fas fa-cogs"></i> Máquina</label>
+                <select id="filtro-maquina" class="form-control">
+                    <option value="">Todas</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="filtro-operador"><i class="fas fa-user"></i> Operador</label>
+                <select id="filtro-operador" class="form-control">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="filtro-turno"><i class="fas fa-clock"></i> Turno</label>
+                <select id="filtro-turno" class="form-control">
+                    <option value="">Todos</option>
+                    <option value="Turno A">Turno A</option>
+                    <option value="Turno B">Turno B</option>
+                    <option value="Turno C">Turno C</option>
+                    <option value="Horário Comercial">Horário Comercial</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="filtro-tipo-tecido"><i class="fas fa-tshirt"></i> Tipo de Tecido</label>
+                <select id="filtro-tipo-tecido" class="form-control">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="filtro-ordenacao"><i class="fas fa-sort"></i> Ordenar por</label>
+                <select id="filtro-ordenacao" class="form-control">
+                    <option value="data_desc">Mais Recentes</option>
+                    <option value="data_asc">Mais Antigas</option>
+                    <option value="producao_desc">Maior Produção</option>
+                    <option value="producao_asc">Menor Produção</option>
+                </select>
+            </div>
+            <div class="form-group" style="align-self: flex-end;">
+                <button type="button" class="btn btn-primary" onclick="aplicarFiltros()">
+                    <i class="fas fa-search"></i>
+                    Aplicar Filtros
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="limparFiltros()">
+                    <i class="fas fa-times"></i>
+                    Limpar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Timeline de Histórico -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-list-ul"></i>
+            Histórico de Lançamentos
+        </h3>
+        <div class="card-actions">
+            <span id="total-registros" class="badge badge-info">0 registros</span>
+        </div>
+    </div>
+    <div class="card-content">
+        <!-- Loading -->
+        <div id="loading-historico" class="loading-state">
+            <div class="spinner"></div>
+            <p>Carregando histórico...</p>
+        </div>
+
+        <!-- Timeline -->
+        <div id="historico-timeline" class="timeline-container" style="display: none;">
+            <!-- Será preenchido dinamicamente -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-historico" class="empty-state" style="display: none;">
+            <i class="fas fa-inbox"></i>
+            <h3>Nenhuma leitura encontrada</h3>
+            <p>Ajuste os filtros ou verifique o período selecionado</p>
+        </div>
+
+        <!-- Paginação -->
+        <div id="pagination-container" style="display: none; margin-top: 2rem; text-align: center;">
+            <button class="btn btn-secondary" id="btn-prev" onclick="carregarPagina('prev')">
+                <i class="fas fa-chevron-left"></i> Anterior
+            </button>
+            <span id="page-info" style="margin: 0 1rem; font-weight: 500;">Página 1</span>
+            <button class="btn btn-secondary" id="btn-next" onclick="carregarPagina('next')">
+                Próxima <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Detalhes -->
+<div id="modal-detalhes" class="modal">
+    <div class="modal-content" style="max-width: 700px;">
+        <div class="modal-header">
+            <h3><i class="fas fa-info-circle"></i> Detalhes da Leitura</h3>
+            <button class="modal-close" onclick="fecharModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modal-detalhes-content">
+            <!-- Será preenchido dinamicamente -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="fecharModal()">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline-container {
+    position: relative;
+    padding: 2rem 0;
+}
+
+.timeline-date-group {
+    margin-bottom: 3rem;
+}
+
+.timeline-date-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    position: sticky;
+    top: 80px;
+    background: white;
+    padding: 0.75rem 0;
+    z-index: 10;
+}
+
+.timeline-date-header::before {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #e0e0e0);
+    margin-right: 1rem;
+}
+
+.timeline-date-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #667eea;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.timeline-date-header::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, #e0e0e0, transparent);
+    margin-left: 1rem;
+}
+
+.timeline-items {
+    display: grid;
+    gap: 1rem;
+}
+
+.timeline-item {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.timeline-item:hover {
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    transform: translateY(-2px);
+    border-color: #667eea;
+}
+
+.timeline-item:hover::before {
+    opacity: 1;
+}
+
+.timeline-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.timeline-item-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.timeline-item-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: white;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.timeline-item-info h4 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.1rem;
+    color: #2c3e50;
+}
+
+.timeline-item-info p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #7f8c8d;
+}
+
+.timeline-item-time {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+}
+
+.timeline-item-time .time {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #667eea;
+}
+
+.timeline-item-time .turno-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.turno-a { background: #e3f2fd; color: #1976d2; }
+.turno-b { background: #fff3e0; color: #f57c00; }
+.turno-c { background: #f3e5f5; color: #7b1fa2; }
+
+.timeline-turno-group {
+    margin-bottom: 1.5rem;
+}
+
+.timeline-turno-header {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    background: #f0f0f0;
+    color: #555;
+}
+
+.timeline-turno-header.turno-a { background: #e3f2fd; color: #1565c0; }
+.timeline-turno-header.turno-b { background: #fff3e0; color: #e65100; }
+.timeline-turno-header.turno-c { background: #f3e5f5; color: #6a1b9a; }
+.timeline-turno-header.horário-comercial { background: #e8f5e9; color: #2e7d32; }
+
+.timeline-item-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #f0f0f0;
+}
+
+.timeline-stat {
+    display: flex;
+    flex-direction: column;
+}
+
+.timeline-stat-label {
+    font-size: 0.85rem;
+    color: #95a5a6;
+    margin-bottom: 0.25rem;
+}
+
+.timeline-stat-value {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.timeline-stat-value.success {
+    color: #27ae60;
+}
+
+.timeline-stat-value.warning {
+    color: #f39c12;
+}
+
+.timeline-stat-value.danger {
+    color: #e74c3c;
+}
+
+.loading-state, .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+}
+
+.loading-state .spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #667eea;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: #bdc3c7;
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    color: #7f8c8d;
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    color: #95a5a6;
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>window.PAGE_SETOR = "{{ page_setor or '' }}";</script>
+<script src="{{ url_for('static', filename='js/historico.js') }}"></script>
+{% endblock %}

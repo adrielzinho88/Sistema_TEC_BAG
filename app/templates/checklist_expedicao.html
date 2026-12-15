@@ -1,0 +1,310 @@
+{% extends 'base.html' %}
+
+{% block title %}Checklist de Expedição - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="/">Início</a></li>
+<li class="breadcrumb-item active">Checklist de Expedição</li>
+{% endblock %}
+
+{% block styles %}
+<style>
+  .checklist { max-width: 1140px; margin: 20px auto; padding: 22px; background: #fff; border-radius: 16px; box-shadow: 0 18px 50px rgba(15, 23, 42, 0.06); }
+  .checklist h2 { margin-bottom: 6px; color: var(--primary-color); }
+  .checklist p { margin-bottom: 24px; color: var(--text-secondary); }
+  .checklist-launcher { display: flex; justify-content: flex-start; margin: 24px 0; }
+  .checklist-launcher .btn { min-width: 260px; }
+  .historico-box { margin: 28px 0 10px; padding: 18px; border: 1px solid var(--border-color); border-radius: 14px; background: #fff; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04); }
+  .historico-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .historico-header h3 { margin: 0; font-size: 18px; color: var(--primary-color); }
+  .form-grid { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 24px; }
+  .form-group label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-secondary); }
+  .form-group input,
+  .form-group select,
+  .form-group textarea { width: 100%; border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; background: #fff; color: var(--text-primary); font-size: 14px; }
+  .form-group textarea { min-height: 90px; resize: vertical; }
+  .checklist-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+  .checklist-table th,
+  .checklist-table td { border: 1px solid var(--border-color); padding: 12px 10px; vertical-align: left; font-size: 14px; }
+  .checklist-table thead th { background: var(--bg-tertiary); color: var(--text-secondary); font-weight: 700; text-align: left; }
+  .checklist-table tbody tr:nth-child(even) { background: #fbfcfd; }
+  .checklist-table .section-row td { background: #f1f5f9; color: var(--text-primary); font-weight: 700; text-transform: uppercase; }
+  .checklist-table .checkbox-cell { width: 90px; text-align: center; }
+  .checklist-table input[type="radio"] { width: 18px; height: 18px; accent-color: var(--primary-color); }
+  .checklist-table td:nth-child(1) { width: 40px; font-weight: 700; }
+  .responsibility-box { border: 1px solid var(--border-color); border-radius: 14px; padding: 20px; background: var(--bg-secondary); color: var(--text-secondary); line-height: 1.7; margin-top: 20px; }
+  
+  /* BOX PENDENTES */
+  .pendentes-box { margin: 28px 0 10px; padding: 18px; border: 1px solid var(--border-color); border-radius: 14px; background: #fff; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04); display: none; animation: slideDown 0.4s ease-out; }
+  .pendentes-box.active { display: block; }
+  .pendentes-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .pendentes-header h3 { margin: 0; font-size: 18px; color: var(--primary-color); }
+  .btn-atualizar-pendentes { padding: 8px 16px; font-size: 13px; }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+  .signature-row { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 28px; }
+  .signature-box { border: 1px solid var(--border-color); border-radius: 12px; height: 250px; padding: 18px; background: #fff; display: flex; flex-direction: column; justify-content: space-between; }
+  .signature-box label { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.4px; }
+  .signature-line { border-top: 1px dashed var(--border-color); margin-top: 18px; }
+  .form-actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: 20px; }
+  #save-msg { min-height: 20px; color: var(--success-color); }
+  .modal-body p { text-align: center; font-size: 20px; height: 50px; margin-top: 0; margin-bottom: 40px; color: black; background: #eef2ff; }
+  .table tbody tr:last-child td { text-align: center ; border-bottom: 1px solid var(--border-color); }
+  
+  /* FOTOS */
+  .foto-row { margin: 28px 0; }
+  .foto-label { display: block; font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 12px; font-weight: 700; }
+  .foto-preview-box { border: 2px dashed var(--border-color); border-radius: 12px; min-height: 280px; padding: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; transition: all 0.3s ease; background: #fbfcfd; }
+  .foto-preview-box:hover { border-color: var(--primary-color); background: #f1f5f9; }
+  .foto-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--text-secondary); }
+  .foto-placeholder i { font-size: 48px; color: var(--primary-color); }
+  .foto-placeholder span { font-size: 14px; text-align: center; }
+  .foto-galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; width: 100%; }
+  .foto-item { position: relative; min-width: 0; }
+  .foto-img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; display: block; }
+  .foto-item-remover { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: rgba(220, 53, 69, 0.92); color: #fff; cursor: pointer; }
+  .foto-item-remover:hover { background: #c82333; }
+  .foto-acoes { display: flex; gap: 10px; margin-top: 12px; width: 100%; }
+  .btn-remover-foto { padding: 8px 16px; background: #dc3545; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; transition: background 0.2s; }
+  .btn-remover-foto:hover { background: #c82333; }
+  .btn-remover-foto i { margin-right: 6px; }
+  
+  /* CANVAS ASSINATURA */
+  .assinatura-canvas-box { border: 1px solid var(--border-color); border-radius: 10px; min-height: 120px; padding: 10px; background: #fff; position: relative; display: flex; align-items: center; justify-content: center; }
+  .assinatura-canvas-box canvas { width: 100% !important; height: 280px !important; max-width: 100%; display: block; }
+  .placeholder-texto { position: absolute; color: var(--text-secondary); font-size: 14px; pointer-events: none; }
+  .assinatura-canvas-box.preenchido .placeholder-texto { display: none; }
+  .canvas-box { border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; background: #fff; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.62); z-index: 1050; padding: 24px; overflow-y: auto; }
+  .modal.active { display: flex; align-items: flex-start; justify-content: center; }
+  .modal-content { width: min(1180px, 100%); background: #fff; border-radius: 18px; box-shadow: 0 24px 80px rgba(15, 23, 42, 0.3); overflow: hidden; margin: 40px 0; }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; border-bottom: 1px solid var(--border-color); background: linear-gradient(135deg, #f8fafc, #eef2ff); }
+  .modal-header h3 { margin: 0; color: var(--primary-color); font-size: 20px; }
+  .modal-close { border: none; background: transparent; font-size: 28px; line-height: 1; color: var(--text-secondary); cursor: pointer; }
+  .modal-body { padding: 22px; }
+  .modal-footer { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; padding: 18px 22px 22px; border-top: 1px solid var(--border-color); background: #fbfcfd; }
+  
+  @media (max-width: 980px) { .form-grid { grid-template-columns: 1fr; } .signature-row { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container checklist">
+  <h2>Checklist de Expedição</h2>
+  <p>Acompanhamento do checklist de expedição.</p>
+
+  <div class="checklist-launcher" style="display: flex; gap: 12px; flex-wrap: wrap;">
+    <button type="button" class="btn btn-primary" onclick="abrirNovoChecklistExpedicao()">
+      <i class="fas fa-clipboard-list"></i>
+      Novo checklist de expedição
+    </button>
+  </div>
+
+  <!-- Box de Pendentes -->
+  <div class="pendentes-box" id="pendentes-box">
+    <div class="pendentes-header">
+      <h3><i class="fas fa-hourglass-half" style="margin-right: 8px;"></i>Caminhões Pendentes de Liberação</h3>
+      <button type="button" class="btn btn-secondary btn-atualizar-pendentes" onclick="window.exibirPendentes()">
+        <i class="fas fa-sync-alt"></i>
+        Atualizar
+      </button>
+    </div>
+    <p style="margin-top: 0; margin-bottom: 14px;">Caminhões que ainda não foram liberados. Clique em "Abrir" para continuar o checklist.</p>
+    <div class="table-responsive">
+      <table class="table checklist-table" id="pendentes-table">
+        <thead>
+          <tr>
+            <th>Romaneio</th>
+            <th>Motorista</th>
+            <th>Transportadora</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody id="pendentes-tbody">
+          <tr>
+            <td colspan="4" style="text-align:center; padding: 18px; color: var(--text-secondary);">Nenhum caminhão pendente.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="historico-box" id="historico-checklist-section">
+    <div class="historico-header">
+      <h3>Histórico de Lançamentos</h3>
+      <button type="button" class="btn btn-secondary" onclick="abrirHistoricoChecklistExpedicao()">
+        <i class="fas fa-sync-alt"></i>
+        Atualizar histórico
+      </button>
+    </div>
+    <p style="margin-top: 0; margin-bottom: 14px;">Veja os lançamentos realizados e abra cada um para visualizar os detalhes.</p>
+    <div class="table-responsive">
+      <table class="table checklist-table" id="historico-table">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Motorista</th>
+            <th>Transportadora</th>
+            <th>Início</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody id="historico-checklist-body">
+          <tr>
+            <td colspan="5" style="text-align:center; padding: 18px; color: var(--text-secondary);">Carregando histórico...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="modal-checklist-expedicao" class="modal" aria-hidden="true">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Checklist de Expedição</h3>
+      <button type="button" class="modal-close" aria-label="Fechar" onclick="fecharChecklistExpedicao()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p id="checklist-modal-intro">Preencha os dados do motorista e marque os itens do checklist.</p>
+
+      <div class="form-grid" id="dados-iniciais-section">
+        <div class="form-group">
+          <label for="romaneio">Romaneio *</label>
+          <input id="romaneio" type="text" placeholder="Número do romaneio" required/>
+        </div>
+
+        <div class="form-group">
+          <label for="nome_motorista">Nome do Motorista *</label>
+          <input id="nome_motorista" type="text" placeholder="Nome do motorista" required/>
+        </div>
+
+        <div class="form-group">
+          <label for="transportadora">Transportadora *</label>
+          <select id="transportadora" placeholder="Nome da transportadora" required>
+            <option value="polijuta">Polijuta/Supra</option>
+            <option value="terceiro">Terceiro</option>
+            <option value="braspress">Braspress</option>
+            <option value="sao-miguel">São Miguel</option>
+            <option value="sudoeste">Sudoeste</option>
+            <option value="alfa">Alfa</option>
+            <option value="outro">Outro (Descreva nas observações)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="inicio_carregamento">Início do carregamento</label>
+          <input type="text" id="inicio_carregamento" value="{{ data_hora_atual }}" readonly required>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table checklist-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Item</th>
+              <th class="checkbox-cell">Sim</th>
+              <th class="checkbox-cell">Não</th>
+              <th class="checkbox-cell">NA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="section-row checklist-section-before"><td colspan="5">Antes do carregamento</td></tr>
+            <tr><td>1.</td><td>O caminhão está limpo e em bom estado de conservação, incluindo carroceria e grades?</td><td class="checkbox-cell"><input type="radio" name="item_1" value="sim" /></td><td class="checkbox-cell"><input type="radio" name="item_1" value="nao" /></td><td class="checkbox-cell"><input type="radio" name="item_1" value="na" /></td></tr>
+            <tr><td>2.</td><td>As junções entre o assoalho e grades estão limpas e ausentes de pragas?</td><td class="checkbox-cell"><input type="radio" name="item_2" value="sim" /></td><td class="checkbox-cell"><input type="radio" name="item_2" value="nao" /></td><td class="checkbox-cell"><input type="radio" name="item_2" value="na" /></td></tr>
+            <tr><td>3.</td><td>O assoalho da carroceria está em condições de carregamento, limpo sem manchas de óleo e farpas de madeira?</td><td class="checkbox-cell"><input type="radio" name="item_3" value="sim" /></td><td class="checkbox-cell"><input type="radio" name="item_3" value="nao" /></td><td class="checkbox-cell"><input type="radio" name="item_3" value="na" /></td></tr>
+            <tr><td>4.</td><td>A carroceria está isenta de parafusos expostos que possam danificar o material?</td><td class="checkbox-cell"><input type="radio" name="item_4" value="sim" /></td><td class="checkbox-cell"><input type="radio" name="item_4" value="nao" /></td><td class="checkbox-cell"><input type="radio" name="item_4" value="na" /></td></tr>
+            <tr><td>5.</td><td>A forração para assoalho está limpa e em condições de uso?</td><td class="checkbox-cell"><input type="radio" name="item_5" value="sim" /></td><td class="checkbox-cell"><input type="radio" name="item_5" value="nao" /></td><td class="checkbox-cell"><input type="radio" name="item_5" value="na" /></td></tr>
+            <tr><td>6.</td><td>A lona de cobertura está limpa, sem furos e sem odor(es) forte(s)?</td><td class="checkbox-cell"><input type="radio" name="item_6" value="sim" /></td><td class="checkbox-cell"><input type="radio" name="item_6" value="nao" /></td><td class="checkbox-cell"><input type="radio" name="item_6" value="na" /></td></tr>
+            <tr><td>7.</td><td>Caso o caminhão seja baú, o mesmo está em boas condições?</td><td class="checkbox-cell"><input type="radio" name="item_7" value="sim" /></td><td class="checkbox-cell"><input type="radio" name="item_7" value="nao" /></td><td class="checkbox-cell"><input type="radio" name="item_7" value="na" /></td></tr>
+            <tr><td>8.</td><td>O motorista foi instruído em acompanhar o carregamento, conferindo a quantidade de fardos de cada entrega?</td><td class="checkbox-cell"><input type="radio" name="item_8" value="sim" /></td><td class="checkbox-cell"><input type="radio" name="item_8" value="nao" /></td><td class="checkbox-cell"><input type="radio" name="item_8" value="na" /></td></tr>
+            <tr><td>9.</td><td>O veículo está isento de produtos químicos ou materiais incompatíveis com o carregamento?</td><td class="checkbox-cell"><input type="radio" name="item_9" value="sim" /></td><td class="checkbox-cell"><input type="radio" name="item_9" value="nao" /></td><td class="checkbox-cell"><input type="radio" name="item_9" value="na" /></td></tr>
+            <tr><td>10.</td><td>Todos os paletes foram bipados? (Conferir se todos estão com adesivo verde)</td><td class="checkbox-cell"><input type="radio" name="item_10" value="sim" /></td><td class="checkbox-cell"><input type="radio" name="item_10" value="nao" /></td><td class="checkbox-cell"><input type="radio" name="item_10" value="na" /></td></tr>
+            <tr><td>11.</td><td>Veículo aprovado para carregamento?</td><td class="checkbox-cell"><input type="radio" name="item_11" value="sim" /></td><td class="checkbox-cell"><input type="radio" name="item_11" value="nao" /></td><td class="checkbox-cell"><input type="radio" name="item_11" value="na" /></td></tr>
+            <tr><td>12.</td><td>Motorista está de acordo com a BPF? (Touca, protetor)</td><td class="checkbox-cell"><input type="radio" name="item_12" value="sim" /></td><td class="checkbox-cell"><input type="radio" name="item_12" value="nao" /></td><td class="checkbox-cell"><input type="radio" name="item_12" value="na" /></td></tr>
+            <tr><td>13.</td><td>Motorista não adentrou na doca?</td><td class="checkbox-cell"><input type="radio" name="item_13" value="sim" /></td><td class="checkbox-cell"><input type="radio" name="item_13" value="nao" /></td><td class="checkbox-cell"><input type="radio" name="item_13" value="na" /></td></tr>
+            <tr class="section-row checklist-section-after"><td colspan="5">Após o carregamento</td></tr>
+            <tr><td>14.</td><td>O motorista acompanhou o carregamento, conferindo a carga?</td><td class="checkbox-cell"><input type="radio" name="item_14" value="sim" /></td><td class="checkbox-cell"><input type="radio" name="item_14" value="nao" /></td><td class="checkbox-cell"><input type="radio" name="item_14" value="na" /></td></tr>
+            <tr><td>15.</td><td>A carga está bem alinhada, bem enlonada e bem amarrada?</td><td class="checkbox-cell"><input type="radio" name="item_15" value="sim" /></td><td class="checkbox-cell"><input type="radio" name="item_15" value="nao" /></td><td class="checkbox-cell"><input type="radio" name="item_15" value="na" /></td></tr>
+            <tr><td>16.</td><td>O motorista está ciente de que é de responsabilidade dele a quantidade de fardos a partir da conferência da carga?</td><td class="checkbox-cell"><input type="radio" name="item_16" value="sim" /></td><td class="checkbox-cell"><input type="radio" name="item_16" value="nao" /></td><td class="checkbox-cell"><input type="radio" name="item_16" value="na" /></td></tr>
+            <tr><td>17.</td><td>A carga está bem paletizada?</td><td class="checkbox-cell"><input type="radio" name="item_17" value="sim" /></td><td class="checkbox-cell"><input type="radio" name="item_17" value="nao" /></td><td class="checkbox-cell"><input type="radio" name="item_17" value="na" /></td></tr>
+          </tbody>
+        </table>
+
+        <div class="form-group">
+          <label for="observacoes">Observações</label>
+          <textarea id="observacoes" placeholder="Observações adicionais sobre o checklist..."></textarea>
+        </div>
+
+        <!-- SEÇÃO PARTE 2: ANEXO E ASSINATURAS -->
+        <div id="liberacao-parte2-extras" style="display:none;">
+
+          <div class="foto-row" style="margin-top: 28px;">
+            <span class="foto-label"><i class="fas fa-paperclip" style="margin-right:6px;"></i>Anexo / Foto do Caminhão</span>
+            <div class="foto-preview-box" onclick="document.getElementById('foto-input').click()">
+              <div class="foto-placeholder" id="foto-placeholder">
+                <i class="fas fa-camera"></i>
+                <span>Clique para adicionar uma foto ou anexo</span>
+              </div>
+              <div id="foto-galeria" class="foto-galeria"></div>
+            </div>
+            <div class="foto-acoes" id="foto-acoes" style="display:none;">
+              <button type="button" class="btn-remover-foto" onclick="removerFoto()">
+                <i class="fas fa-trash"></i> Remover foto
+              </button>
+            </div>
+            <input type="file" id="foto-input" accept="image/*" capture="environment" multiple style="display:none;" onchange="carregarFoto(this)" />
+          </div>
+
+          <div class="signature-row" style="grid-template-columns: 1fr; margin-top: 28px;">
+            <div class="canvas-box">
+              <label style="font-size:12px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.4px; display:block; margin-bottom:8px; font-weight:700;">Assinatura do Supervisor</label>
+              <div class="assinatura-canvas-box" id="canvas-box-supervisor">
+                <span class="placeholder-texto" id="placeholder-assinatura-supervisor">Assine aqui</span>
+                <canvas id="canvas-supervisor"></canvas>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:8px;">
+                <button type="button" class="btn btn-secondary" style="font-size:12px; padding:6px 12px;" onclick="limparAssinatura('canvas-supervisor','placeholder-assinatura-supervisor','canvas-box-supervisor')"><i class="fas fa-eraser"></i> Limpar</button>
+              </div>
+            </div>
+            <div class="canvas-box">
+              <label style="font-size:12px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.4px; display:block; margin-bottom:8px; font-weight:500;">Assinatura do Motorista</label>
+              <div class="assinatura-canvas-box" id="canvas-box-motorista">
+                <span class="placeholder-texto" id="placeholder-assinatura-motorista">Assine aqui</span>
+                <canvas id="canvas-motorista"></canvas>
+              </div>
+              <div style="display:flex; gap:5px; margin-top:5px;">
+                <button type="button" class="btn btn-secondary" style="font-size:12px; padding:6px 12px;" onclick="limparAssinatura('canvas-motorista','placeholder-assinatura-motorista','canvas-box-motorista')"><i class="fas fa-eraser"></i> Limpar</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button id="clear-btn" type="button" class="btn btn-secondary">Limpar</button>
+      <button type="button" class="btn btn-secondary" onclick="fecharChecklistExpedicao()">Fechar</button>
+      <button id="save-step1-btn" type="button" class="btn btn-primary" onclick="salvarEtapa1ChecklistExpedicao()">Salvar</button>
+      <span id="save-msg"></span>
+    </div>
+  </div>
+</div>
+
+<div id="modal-detalhe-checklist" class="modal" aria-hidden="true">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Detalhes do Lançamento</h3>
+      <button type="button" class="modal-close" aria-label="Fechar" onclick="fecharDetalheChecklistExpedicao()">&times;</button>
+    </div>
+    <div class="modal-body" id="detalhe-checklist-body">
+      <p>Selecione um lançamento no histórico.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" onclick="fecharDetalheChecklistExpedicao()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/checklist_expedicao.js') }}"></script>
+{% endblock %}

@@ -60,8 +60,8 @@ pip install -r requirements.txt
 ## Variáveis de Ambiente (.env)
 
 ```
-DATABASE_URL=postgresql://user:password@host:5432/dbname
-SECRET_KEY=...
+DATABASE_URL=postgresql://usuario:senha@localhost:5432/nome_banco
+SECRET_KEY=<definir_no_ambiente>
 FLASK_ENV=development   # ou production
 SQLALCHEMY_ECHO=false   # true para logar queries SQL
 ```

@@ -1,0 +1,452 @@
+{% extends "base.html" %}
+
+{% block title %}Manutenção Extrusão - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="{{ url_for('extrusao.producao_extrusao') }}">
+        <i class="fas fa-layer-group"></i>
+        Extrusão
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-tools"></i>
+    <span>Manutenção Extrusão</span>
+</li>
+{% endblock %}
+
+{% block styles %}
+<style>
+  .mnt-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+  .mnt-header h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-primary, #1e293b);
+    margin: 0;
+  }
+  .data-hora {
+    font-size: 0.85rem;
+    color: var(--text-secondary, #64748b);
+  }
+
+  /* Legenda */
+  .legenda {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .legenda-item {
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legenda-item.rodando { color: #16a34a; }
+  .legenda-item.ruim    { color: #d97706; }
+  .legenda-item.parada  { color: #dc2626; }
+
+  /* Título da máquina */
+  .maquina-titulo-principal {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #1e293b;
+    text-align: center;
+    margin-bottom: 16px;
+    padding: 12px 0 10px;
+    border-bottom: 3px solid #6366f1;
+    letter-spacing: 0.04em;
+  }
+  .maquina-titulo-principal span {
+    color: #6366f1;
+  }
+
+  /* Resumos lado a lado */
+  .resumos-lado-a-lado {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    align-items: flex-start;
+  }
+  .resumo-grupo {
+    flex: 1;
+    min-width: 260px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: #fff;
+  }
+  .resumo-grupo-global {
+    border-color: #6366f1;
+    background: #f5f3ff;
+  }
+  .resumo-grupo-titulo {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .resumo-grupo-global .resumo-grupo-titulo { color: #6366f1; }
+
+  .resumo {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .resumo-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    border: 2px solid transparent;
+  }
+  .resumo-card.rodando { border-color: #16a34a; background: #dcfce7; }
+  .resumo-card.ruim    { border-color: #d97706; background: #fef3c7; }
+  .resumo-card.parada  { border-color: #dc2626; background: #fee2e2; }
+  .resumo-card.total   { border-color: #6366f1; background: #ede9fe; }
+  .resumo-numero {
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .resumo-card.rodando .resumo-numero { color: #16a34a; }
+  .resumo-card.ruim    .resumo-numero { color: #d97706; }
+  .resumo-card.parada  .resumo-numero { color: #dc2626; }
+  .resumo-card.total   .resumo-numero { color: #6366f1; }
+  .resumo-label {
+    font-size: 0.7rem;
+    color: #475569;
+    margin-top: 2px;
+  }
+
+  /* Botão resetar */
+  .btn-resetar {
+    padding: 6px 16px;
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-resetar:hover { background: #dc2626; }
+
+  /* ── Grade unificada ── */
+  .grid-maquinas {
+    overflow-x: auto;
+    padding: 4px 0 16px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+  }
+  .grid-linha {
+    display: grid;
+    gap: 3px;
+    margin-bottom: 3px;
+  }
+
+  /* Rótulo da linha (ESQ 1 / DIR 2) */
+  .linha-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #334155;
+    min-width: 90px;
+    background: #e2e8f0;
+    border-radius: 5px;
+    padding: 4px 2px;
+    gap: 2px;
+  }
+  .linha-label-lado {
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+  .label-vazio { background: transparent; }
+
+  /* Rótulo de coluna (A, B, C …) */
+  .col-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #475569;
+    min-width: 72px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    padding: 3px 0;
+  }
+
+  /* Separador de lado (Lado Esquerdo / Lado Direito) */
+  .separador-grupo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    margin: 10px 4px 4px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-radius: 6px;
+  }
+  .separador-grupo::before,
+  .separador-grupo::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    border-radius: 2px;
+  }
+  .separador-grupo.esq {
+    color: #0369a1;
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+  }
+  .separador-grupo.esq::before,
+  .separador-grupo.esq::after { background: #93c5fd; }
+  .separador-grupo.dir {
+    color: #6d28d9;
+    background: #f5f3ff;
+    border-left: 4px solid #7c3aed;
+  }
+  .separador-grupo.dir::before,
+  .separador-grupo.dir::after { background: #c4b5fd; }
+
+  /* ── Cartão de bobinadeira ── */
+  .maquina {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    padding: 5px 3px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.12s, box-shadow 0.12s;
+    user-select: none;
+    gap: 1px;
+  }
+  .maquina:hover {
+    transform: scale(1.08);
+    box-shadow: 0 3px 10px rgba(0,0,0,.18);
+    z-index: 1;
+    position: relative;
+  }
+  .maquina.rodando { background: #dcfce7; border-color: #16a34a; }
+  .maquina.ruim    { background: #fef3c7; border-color: #d97706; }
+  .maquina.parada  { background: #fee2e2; border-color: #dc2626; }
+  .maquina-vazia   { min-width: 72px; }
+
+  .maquina-codigo {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #1e293b;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+  }
+  .maquina.ruim   .maquina-codigo { color: #92400e; }
+  .maquina.parada .maquina-codigo { color: #991b1b; }
+
+  .maquina-numero {
+    font-size: 0.62rem;
+    color: #64748b;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .maquina-hora {
+    font-size: 0.58rem;
+    color: #94a3b8;
+    line-height: 1.2;
+    min-height: 11px;
+    font-weight: 500;
+  }
+  .maquina.parada .maquina-hora { color: #dc2626; font-weight: 700; }
+  .maquina.ruim   .maquina-hora { color: #d97706; font-weight: 700; }
+
+  /* Seção por máquina */
+  .maquina-secao {
+    margin-bottom: 32px;
+  }
+  .maquina-secao-separador {
+    margin-top: 48px;
+    padding-top: 36px;
+    border-top: 3px dashed #e2e8f0;
+  }
+
+  /* Banner de bloqueio por falta de peças (nível máquina — resumo) */
+  .bloqueio-banner {
+    display: none;
+    align-items: flex-start;
+    gap: 0.75rem;
+    background: #fff1f2;
+    border: 2px solid #e11d48;
+    border-radius: 10px;
+    padding: 0.85rem 1.1rem;
+    margin-bottom: 1rem;
+    color: #9f1239;
+    font-size: 0.9rem;
+  }
+  .bloqueio-banner i { font-size: 1.1rem; flex-shrink: 0; }
+
+  /* Card individual bloqueado */
+  .maquina.bloqueada-falta-pecas {
+    background: #fff1f2 !important;
+    border: 2px solid #e11d48 !important;
+    cursor: not-allowed !important;
+    opacity: 0.75;
+  }
+  .maquina.bloqueada-falta-pecas .maquina-codigo { color: #9f1239 !important; }
+  .maquina.bloqueada-falta-pecas::after {
+    position: absolute;
+    top: 2px; right: 3px;
+    font-size: 0.6rem;
+    line-height: 1;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+  <header class="mnt-header">
+    <h1><i class="fas fa-tools"></i> Manutenção Extrusão — Chamados Bobinadeiras</h1>
+    <p class="data-hora" id="dataHora"></p>
+  </header>
+
+  <section class="legenda">
+    <span class="legenda-item rodando">&#9632; Rodando</span>
+    <span class="legenda-item ruim">&#9632; Com problema</span>
+    <span class="legenda-item parada">&#9632; Parada</span>
+  </section>
+
+  {% for num in [1, 2, 3, 5, 6] %}
+  <div class="maquina-secao{% if not loop.first %} maquina-secao-separador{% endif %}">
+
+    <div class="maquina-titulo-principal">
+      <i class="fas fa-cog"></i> Máquina <span>{{ num }}</span>
+    </div>
+
+    <div class="bloqueio-banner" id="m{{ num }}_bloqueio_banner">
+      <i class="fas fa-ban"></i>
+      <div>
+        <strong>BLOQUEADA — Falta de Peças</strong><br>
+        <span id="m{{ num }}_bloqueio_motivo"></span><br>
+        <small>Registrado por <span id="m{{ num }}_bloqueio_resp"></span></small>
+      </div>
+    </div>
+
+    <div class="resumos-lado-a-lado">
+
+      <!-- Lado Esquerdo -->
+      <div class="resumo-grupo">
+        <div class="resumo-grupo-titulo"><i class="fas fa-arrow-left"></i> Lado Esquerdo</div>
+        <div class="resumo">
+          <div class="resumo-card rodando">
+            <span class="resumo-numero" id="m{{ num }}_esq_totalRodando">—</span>
+            <span class="resumo-label">Rodando</span>
+          </div>
+          <div class="resumo-card ruim">
+            <span class="resumo-numero" id="m{{ num }}_esq_totalRuim">—</span>
+            <span class="resumo-label">Com problema</span>
+          </div>
+          <div class="resumo-card parada">
+            <span class="resumo-numero" id="m{{ num }}_esq_totalParada">—</span>
+            <span class="resumo-label">Paradas</span>
+          </div>
+          <div class="resumo-card total">
+            <span class="resumo-numero" id="m{{ num }}_esq_totalGeral">—</span>
+            <span class="resumo-label">Total</span>
+          </div>
+        </div>
+        <button class="btn-resetar" id="m{{ num }}_btnResetarEsq">Resetar Lado Esquerdo</button>
+      </div>
+
+      <!-- Lado Direito -->
+      <div class="resumo-grupo">
+        <div class="resumo-grupo-titulo"><i class="fas fa-arrow-right"></i> Lado Direito</div>
+        <div class="resumo">
+          <div class="resumo-card rodando">
+            <span class="resumo-numero" id="m{{ num }}_dir_totalRodando">—</span>
+            <span class="resumo-label">Rodando</span>
+          </div>
+          <div class="resumo-card ruim">
+            <span class="resumo-numero" id="m{{ num }}_dir_totalRuim">—</span>
+            <span class="resumo-label">Com problema</span>
+          </div>
+          <div class="resumo-card parada">
+            <span class="resumo-numero" id="m{{ num }}_dir_totalParada">—</span>
+            <span class="resumo-label">Paradas</span>
+          </div>
+          <div class="resumo-card total">
+            <span class="resumo-numero" id="m{{ num }}_dir_totalGeral">—</span>
+            <span class="resumo-label">Total</span>
+          </div>
+        </div>
+        <button class="btn-resetar" id="m{{ num }}_btnResetarDir">Resetar Lado Direito</button>
+      </div>
+
+      <!-- Total Geral -->
+      <div class="resumo-grupo resumo-grupo-global">
+        <div class="resumo-grupo-titulo"><i class="fas fa-chart-bar"></i> Total Geral</div>
+        <div class="resumo">
+          <div class="resumo-card rodando">
+            <span class="resumo-numero" id="m{{ num }}_global_totalRodando">—</span>
+            <span class="resumo-label">Rodando</span>
+          </div>
+          <div class="resumo-card ruim">
+            <span class="resumo-numero" id="m{{ num }}_global_totalRuim">—</span>
+            <span class="resumo-label">Com problema</span>
+          </div>
+          <div class="resumo-card parada">
+            <span class="resumo-numero" id="m{{ num }}_global_totalParada">—</span>
+            <span class="resumo-label">Paradas</span>
+          </div>
+          <div class="resumo-card total">
+            <span class="resumo-numero" id="m{{ num }}_global_totalGeral">—</span>
+            <span class="resumo-label">Total</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Grade unificada: cabeçalho compartilhado, esq acima, dir abaixo -->
+    <div class="grid-maquinas" id="m{{ num }}_gridUnificado">
+      <!-- gerado via JS -->
+    </div>
+
+  </div>
+  {% endfor %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const USUARIO_ATUAL = "{{ current_user.nome_completo or current_user.username }}";
+</script>
+<script src="{{ url_for('static', filename='js/manutencao_extrusao.js') }}"></script>
+{% endblock %}

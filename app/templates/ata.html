@@ -1,0 +1,878 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block styles %}
+<style>
+    .ata-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .ata-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #007bff;
+    }
+
+    .ata-header h2 {
+        margin: 0;
+        color: #333;
+        font-size: 20px;
+    }
+
+    .ata-header small {
+        display: block;
+        color: #666;
+        font-size: 13px;
+        margin-top: 5px;
+        font-weight: normal;
+    }
+
+    .btn-nova-ata {
+        background: linear-gradient(135deg, #007bff, #0056b3);
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0, 123, 255, 0.3);
+    }
+
+    .btn-nova-ata:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 123, 255, 0.4);
+    }
+
+    .ata-filtros {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+    }
+
+    .filtros-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .filtro-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .filtro-group label {
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: #555;
+        font-size: 13px;
+    }
+
+    .filtro-group select,
+    .filtro-group input {
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .atas-lista {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .ata-item {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 15px;
+        background: white;
+        transition: all 0.3s ease;
+    }
+
+    .ata-item:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .ata-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .ata-numero {
+        font-size: 18px;
+        font-weight: 700;
+        color: #007bff;
+    }
+
+    .ata-data {
+        color: #666;
+        font-size: 13px;
+    }
+
+    .ata-content {
+        margin-bottom: 15px;
+    }
+
+    .ata-field {
+        margin-bottom: 10px;
+    }
+
+    .ata-field strong {
+        color: #555;
+        font-size: 13px;
+        display: inline-block;
+        min-width: 120px;
+    }
+
+    .ata-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+
+    .btn-ata {
+        padding: 6px 16px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .btn-visualizar {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-visualizar:hover {
+        background: #218838;
+    }
+
+    .btn-editar {
+        background: #ffc107;
+        color: #333;
+    }
+
+    .btn-editar:hover {
+        background: #e0a800;
+    }
+
+    .btn-excluir {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-excluir:hover {
+        background: #c82333;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+    }
+
+    .empty-state i {
+        font-size: 64px;
+        margin-bottom: 20px;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+    }
+
+    .modal.active {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        width: 95%;
+        max-width: 960px;
+        max-height: 92vh;
+        overflow-y: auto;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header-ata {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #007bff;
+    }
+
+    .modal-header-ata h3 {
+        margin: 0;
+        font-size: 20px;
+        color: #0b7ffc;
+    }
+
+    .btn-close-modal {
+        background: none;
+        border: none;
+        font-size: 28px;
+        cursor: pointer;
+        color: #666;
+        line-height: 1;
+        padding: 0;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-close-modal:hover {
+        color: #dc3545;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #555;
+        font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        font-family: inherit;
+    }
+
+    .form-group textarea {
+        min-height: 100px;
+        resize: vertical;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+    }
+
+    .secao-producao {
+        background: #f8f9fa;
+        padding: 20px 24px;
+        border-radius: 8px;
+        border-left: 4px solid #007bff;
+        margin-bottom: 24px;
+    }
+
+    .secao-producao h4 {
+        margin: 0 0 10px 0;
+        color: #007bff;
+        font-size: 14px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 25px;
+    }
+
+    .btn-cancelar {
+        background: #6c757d;
+        color: white;
+        padding: 10px 24px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .btn-cancelar:hover {
+        background: #5a6268;
+    }
+
+    .btn-salvar {
+        background: #007bff;
+        color: white;
+        padding: 10px 24px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .btn-salvar:hover {
+        background: #0056b3;
+    }
+
+    .assinatura-box {
+        margin-top: 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .assinatura-header {
+        background: #f8f9fa;
+        padding: 6px 12px;
+        border-bottom: 1px solid #ddd;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 15px;
+        color: #555;
+    }
+
+    .btn-limpar-canvas {
+        background: red;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 2px 10px;
+        font-size: 15px;
+        cursor: pointer;
+        color: white;
+    }
+
+    .btn-limpar-canvas:hover { background: darkred; }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-clipboard-check"></i>
+        Qualidade
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-file-alt"></i>
+    <span>Ata</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="ata-container">
+    <div class="ata-header">
+        <div>
+            <h2><i class="fas fa-file-alt"></i> Ata de Qualidade - Polijuta</h2>
+            <small>Sistema de Gestão da Qualidade - Polijuta</small>
+        </div>
+        <button class="btn-nova-ata" onclick="abrirModalNovaAta()">
+            <i class="fas fa-plus"></i> Nova Ata
+        </button>
+    </div>
+
+    <div class="ata-filtros">
+        <div class="filtros-grid">
+            <div class="filtro-group">
+                <label for="filtro-periodo">Período</label>
+                <select id="filtro-periodo-ata" onchange="carregarAtas()">
+                    <option value="mes">Este Mês</option>
+                    <option value="trimestre">Este Trimestre</option>
+                    <option value="semestre">Este Semestre</option>
+                    <option value="ano">Este Ano</option>
+                    <option value="todos">Todos</option>
+                </select>
+            </div>
+            <div class="filtro-group">
+                <label for="filtro-turno-ata">Turno</label>
+                <select id="filtro-turno-ata" onchange="carregarAtas()">
+                    <option value="">Todos</option>
+                    <option value="A">Turno A</option>
+                    <option value="B">Turno B</option>
+                    <option value="C">Turno C</option>
+                </select>
+            </div>
+            <div class="filtro-group">
+                <label for="filtro-busca">Busca</label>
+                <input type="text" id="filtro-busca-ata" placeholder="Buscar por palavras-chave..." onkeyup="carregarAtas()">
+            </div>
+        </div>
+    </div>
+
+    <div class="atas-lista">
+        <div id="lista-atas-content">
+            <div class="empty-state">
+                <i class="fas fa-file-alt"></i>
+                <p>Nenhuma ata encontrada</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nova/Editar Ata -->
+<div id="modal-ata" class="modal">
+    <div class="modal-content">
+        <div class="modal-header-ata">
+            <h3><i class="fas fa-file-alt"></i> <span id="modal-titulo">Nova Ata</span></h3>
+            <button class="btn-close-modal" onclick="fecharModal()">&times;</button>
+        </div>
+        <form id="form-ata" onsubmit="salvarAta(event)">
+            <input type="hidden" id="ata-id">
+            
+            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="ata-data">Data *</label>
+                    <input type="date" id="ata-data" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="ata-turno">Turno *</label>
+                    <select id="ata-turno" required>
+                        <option value="">Selecione...</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="ata-assistente">Assistente *</label>
+                    <input type="text" id="ata-assistente" required placeholder="Nome assistente">
+                </div>
+            </div>
+
+            <div class="secao-producao">
+                <h4><i class="fas fa-industry"></i> Tecelagem</h4>
+                <textarea id="ata-tecelagem" rows="8" placeholder="Observações da Tecelagem..." style="width: 100%; height: 200px; border: 1px solid #ddd; border-radius: 6px; padding: 10px; font-size: 14px;"></textarea>
+                <div class="assinatura-box">
+                    <div class="assinatura-header">
+                        <span><i class="fas fa-pen-nib"></i> Assinatura</span>
+                        <button type="button" class="btn-limpar-canvas" onclick="limparCanvas('canvas-tecelagem')"><i class="fas fa-eraser"></i> Limpar</button>
+                    </div>
+                    <canvas id="canvas-tecelagem" data-assinatura height="150" style="width:100%;display:block;cursor:crosshair;background:#fff;"></canvas>
+                </div>
+            </div>
+
+            <div class="secao-producao">
+                <h4><i class="fas fa-print"></i> Impressão</h4>
+                <textarea id="ata-impressao" rows="8" placeholder="Observações da Impressão..." style="width: 100%; height: 200px; border: 1px solid #ddd; border-radius: 6px; padding: 10px; font-size: 14px;"></textarea>
+                <div class="assinatura-box">
+                    <div class="assinatura-header">
+                        <span><i class="fas fa-pen-nib"></i> Assinatura</span>
+                        <button type="button" class="btn-limpar-canvas" onclick="limparCanvas('canvas-impressao')"><i class="fas fa-eraser"></i> Limpar</button>
+                    </div>
+                    <canvas id="canvas-impressao" data-assinatura height="150" style="width:100%;display:block;cursor:crosshair;background:#fff;"></canvas>
+                </div>
+            </div>
+
+            <div class="secao-producao">
+                <h4><i class="fas fa-box"></i> Acabamento</h4>
+                <textarea id="ata-acabamento" rows="8" placeholder="Observações do Acabamento..." style="width: 100%; height: 200px; border: 1px solid #ddd; border-radius: 6px; padding: 10px; font-size: 14px;"></textarea>
+                <div class="assinatura-box">
+                    <div class="assinatura-header">
+                        <span><i class="fas fa-pen-nib"></i> Assinatura</span>
+                        <button type="button" class="btn-limpar-canvas" onclick="limparCanvas('canvas-acabamento')"><i class="fas fa-eraser"></i> Limpar</button>
+                    </div>
+                    <canvas id="canvas-acabamento" data-assinatura height="150" style="width:100%;display:block;cursor:crosshair;background:#fff;"></canvas>
+                </div>
+            </div>
+
+            <div class="secao-producao">
+                <h4><i class="fas fa-clipboard-check"></i> BPF</h4>
+                <textarea id="ata-bpf" rows="8" placeholder="Observações de BPF..." style="width: 100%; height: 200px; border: 1px solid #ddd; border-radius: 6px; padding: 10px; font-size: 14px;"></textarea>
+                <div class="assinatura-box">
+                    <div class="assinatura-header">
+                        <span><i class="fas fa-pen-nib"></i> Assinatura</span>
+                        <button type="button" class="btn-limpar-canvas" onclick="limparCanvas('canvas-bpf')"><i class="fas fa-eraser"></i> Limpar</button>
+                    </div>
+                    <canvas id="canvas-bpf" data-assinatura height="150" style="width:100%;display:block;cursor:crosshair;background:#fff;"></canvas>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancelar" onclick="fecharModal()">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+                <button type="submit" class="btn-salvar">
+                    <i class="fas fa-save"></i> Salvar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Função para obter data local no formato YYYY-MM-DD
+    function getDataHoje() {
+        const hoje = new Date();
+        const ano = hoje.getFullYear();
+        const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+        const dia = String(hoje.getDate()).padStart(2, '0');
+        return `${ano}-${mes}-${dia}`;
+    }
+
+    // ==================== CANVAS ====================
+    const _cs = {};
+    function inicializarCanvas(id) {
+        const c = document.getElementById(id); if (!c) return;
+        const ctx = c.getContext('2d');
+        c.width = c.offsetWidth || 800;
+        ctx.strokeStyle = '#1a365d'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        const s = { on: false, lx: 0, ly: 0, pts: [] }; _cs[id] = s;
+        const pos = e => { const r = c.getBoundingClientRect(), sx = c.width/r.width, sy = c.height/r.height;
+            return e.touches ? {x:(e.touches[0].clientX-r.left)*sx,y:(e.touches[0].clientY-r.top)*sy}
+                             : {x:(e.clientX-r.left)*sx,y:(e.clientY-r.top)*sy}; };
+        const start = e => {
+            e.preventDefault(); const p = pos(e);
+            s.on = true; s.pts = [p]; s.lx = p.x; s.ly = p.y;
+            ctx.beginPath(); ctx.arc(p.x, p.y, ctx.lineWidth / 2, 0, Math.PI * 2);
+            ctx.fillStyle = '#1a365d'; ctx.fill();
+        };
+        const draw = e => {
+            if (!s.on) return; e.preventDefault(); const p = pos(e);
+            s.pts.push(p);
+            if (s.pts.length >= 5) {
+                const len = s.pts.length;
+                const mx = (s.pts[len - 2].x + p.x) / 2, my = (s.pts[len - 2].y + p.y) / 2;
+                ctx.beginPath(); ctx.moveTo(s.lx, s.ly);
+                ctx.quadraticCurveTo(s.pts[len - 2].x, s.pts[len - 2].y, mx, my);
+                ctx.stroke(); s.lx = mx; s.ly = my;
+            } else {
+                ctx.beginPath(); ctx.moveTo(s.lx, s.ly); ctx.lineTo(p.x, p.y); ctx.stroke();
+                s.lx = p.x; s.ly = p.y;
+            }
+        };
+        const stop = () => { s.on = false; s.pts = []; };
+        c.addEventListener('mousedown', start); c.addEventListener('mousemove', draw);
+        c.addEventListener('mouseup', stop);    c.addEventListener('mouseleave', stop);
+        c.addEventListener('touchstart', start, {passive:false}); c.addEventListener('touchmove', draw, {passive:false});
+        c.addEventListener('touchend', stop);
+    }
+    function limparCanvas(id) { const c=document.getElementById(id); if(c) c.getContext('2d').clearRect(0,0,c.width,c.height); }
+    function getCanvasData(id) {
+        const c=document.getElementById(id); if(!c) return '';
+        const px=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        return [...px].some((v,i)=>i%4===3&&v>0) ? c.toDataURL('image/png') : '';
+    }
+    function carregarAssinatura(id, url) {
+        if(!url) return; const c=document.getElementById(id); if(!c) return;
+        const img=new Image(); img.onload=()=>c.getContext('2d').drawImage(img,0,0,c.width,c.height); img.src=url;
+    }
+    function inicializarTodosCanvas() {
+        document.querySelectorAll('canvas[data-assinatura]').forEach(c=>inicializarCanvas(c.id));
+    }
+    function limparTodosCanvas() {
+        document.querySelectorAll('canvas[data-assinatura]').forEach(c=>limparCanvas(c.id));
+    }
+
+    // Carregar atas ao iniciar
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('ata-data').value = getDataHoje();
+        inicializarTodosCanvas();
+        carregarAtas();
+    });
+
+    async function carregarAtas() {
+        try {
+            const periodo = document.getElementById('filtro-periodo-ata').value;
+            const turno = document.getElementById('filtro-turno-ata').value;
+            const busca = document.getElementById('filtro-busca-ata').value;
+
+            // Montar URL com parâmetros
+            const params = new URLSearchParams();
+            if (periodo) params.append('periodo', periodo);
+            if (turno) params.append('turno', turno);
+            if (busca) params.append('busca', busca);
+
+            const response = await fetch(`/api/atas?${params.toString()}`);
+            const result = await response.json();
+
+            if (result.success) {
+                renderizarAtas(result.data);
+            } else {
+                console.error('Erro ao carregar atas:', result.error);
+                mostrarErro('Erro ao carregar atas');
+            }
+        } catch (error) {
+            console.error('Erro ao carregar atas:', error);
+            mostrarErro('Erro ao conectar com o servidor');
+        }
+    }
+
+    function renderizarAtas(atasList) {
+        const container = document.getElementById('lista-atas-content');
+        
+        if (atasList.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-file-alt"></i>
+                    <p>Nenhuma ata encontrada</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = atasList.map(ata => `
+            <div class="ata-item">
+                <div class="ata-item-header">
+                    <div>
+                        <div class="ata-numero">Data: ${formatarData(ata.data)} - Turno ${ata.turno}</div>
+                        <div class="ata-data">Assistente: ${ata.assistente}</div>
+                    </div>
+                </div>
+                <div class="ata-content">
+                    ${ata.tecelagem ? `
+                    <div class="ata-field">
+                        <strong>Tecelagem:</strong> ${ata.tecelagem.substring(0, 100)}${ata.tecelagem.length > 100 ? '...' : ''}
+                    </div>
+                    ` : ''}
+                    ${ata.impressao ? `
+                    <div class="ata-field">
+                        <strong>Impressão:</strong> ${ata.impressao.substring(0, 100)}${ata.impressao.length > 100 ? '...' : ''}
+                    </div>
+                    ` : ''}
+                    ${ata.acabamento ? `
+                    <div class="ata-field">
+                        <strong>Acabamento:</strong> ${ata.acabamento.substring(0, 100)}${ata.acabamento.length > 100 ? '...' : ''}
+                    </div>
+                    ` : ''}
+                </div>
+                <div class="ata-actions">
+                    <button class="btn-ata btn-visualizar" onclick="visualizarAta(${ata.id})">
+                        <i class="fas fa-eye"></i> Visualizar
+                    </button>
+                    <button class="btn-ata btn-editar" onclick="editarAta(${ata.id})">
+                        <i class="fas fa-edit"></i> Editar
+                    </button>
+                    <button class="btn-ata btn-excluir" onclick="excluirAta(${ata.id})">
+                        <i class="fas fa-trash"></i> Excluir
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function abrirModalNovaAta() {
+        document.getElementById('modal-titulo').textContent = 'Nova Ata';
+        document.getElementById('form-ata').reset();
+        document.getElementById('ata-id').value = '';
+        document.getElementById('ata-data').value = getDataHoje();
+        document.getElementById('ata-turno').value = '';
+        document.getElementById('ata-assistente').value = '';
+        limparTodosCanvas();
+        habilitarEdicaoFormulario(true);
+        document.getElementById('modal-ata').classList.add('active');
+    }
+
+    function fecharModal() {
+        document.getElementById('modal-ata').classList.remove('active');
+    }
+
+    // Fechar modal com a tecla ESC
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            fecharModal();
+        }
+    });
+
+    async function salvarAta(event) {
+        event.preventDefault();
+
+        const id = document.getElementById('ata-id').value;
+        const dados = {
+            data: document.getElementById('ata-data').value,
+            turno: document.getElementById('ata-turno').value,
+            assistente: document.getElementById('ata-assistente').value,
+            tecelagem: document.getElementById('ata-tecelagem').value,
+            impressao: document.getElementById('ata-impressao').value,
+            acabamento: document.getElementById('ata-acabamento').value,
+            bpf: document.getElementById('ata-bpf').value,
+            assinatura_tecelagem: getCanvasData('canvas-tecelagem'),
+            assinatura_impressao: getCanvasData('canvas-impressao'),
+            assinatura_acabamento: getCanvasData('canvas-acabamento'),
+            assinatura_bpf: getCanvasData('canvas-bpf')
+        };
+
+        try {
+            const url = id ? `/api/atas/${id}` : '/api/atas';
+            const method = id ? 'PUT' : 'POST';
+
+            const response = await fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(dados)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                fecharModal();
+                carregarAtas();
+                mostrarSucesso(result.message);
+            } else {
+                mostrarErro(result.error || 'Erro ao salvar ata');
+            }
+        } catch (error) {
+            console.error('Erro ao salvar ata:', error);
+            mostrarErro('Erro ao conectar com o servidor');
+        }
+    }
+
+    async function editarAta(id) {
+        try {
+            const response = await fetch(`/api/atas/${id}`);
+            const result = await response.json();
+
+            if (!result.success || !result.data) {
+                mostrarErro('Ata não encontrada');
+                return;
+            }
+
+            const ata = result.data;
+
+            document.getElementById('modal-titulo').textContent = 'Editar Ata';
+            document.getElementById('ata-id').value = ata.id;
+            document.getElementById('ata-data').value = ata.data;
+            document.getElementById('ata-turno').value = ata.turno;
+            document.getElementById('ata-assistente').value = ata.assistente;
+            document.getElementById('ata-tecelagem').value = ata.tecelagem || '';
+            document.getElementById('ata-impressao').value = ata.impressao || '';
+            document.getElementById('ata-acabamento').value = ata.acabamento || '';
+            document.getElementById('ata-bpf').value = ata.bpf || '';
+            limparTodosCanvas();
+            carregarAssinatura('canvas-tecelagem', ata.assinatura_tecelagem);
+            carregarAssinatura('canvas-impressao', ata.assinatura_impressao);
+            carregarAssinatura('canvas-acabamento', ata.assinatura_acabamento);
+            carregarAssinatura('canvas-bpf', ata.assinatura_bpf);
+            habilitarEdicaoFormulario(true);
+            document.getElementById('modal-ata').classList.add('active');
+        } catch (error) {
+            console.error('Erro ao carregar ata:', error);
+            mostrarErro('Erro ao carregar ata para edição');
+        }
+    }
+
+    function habilitarEdicaoFormulario(habilitar) {
+        const campos = [
+            'ata-data', 'ata-turno', 'ata-assistente',
+            'ata-tecelagem', 'ata-impressao', 'ata-acabamento', 'ata-bpf'
+        ];
+
+        campos.forEach(campoId => {
+            const campo = document.getElementById(campoId);
+            if (campo) {
+                campo.disabled = !habilitar;
+                if (!habilitar) {
+                    campo.style.backgroundColor = '#f5f5f5';
+                    campo.style.cursor = 'not-allowed';
+                } else {
+                    campo.style.backgroundColor = '';
+                    campo.style.cursor = '';
+                }
+            }
+        });
+
+        // Controlar botão salvar
+        const btnSalvar = document.querySelector('.btn-salvar');
+        if (btnSalvar) {
+            btnSalvar.style.display = habilitar ? 'block' : 'none';
+        }
+    }
+
+    async function visualizarAta(id) {
+        try {
+            const response = await fetch(`/api/atas/${id}`);
+            const result = await response.json();
+
+            if (!result.success || !result.data) {
+                mostrarErro('Ata não encontrada');
+                return;
+            }
+
+            const ata = result.data;
+
+            document.getElementById('modal-titulo').textContent = 'Visualizar Ata';
+            document.getElementById('ata-id').value = ata.id;
+            document.getElementById('ata-data').value = ata.data;
+            document.getElementById('ata-turno').value = ata.turno;
+            document.getElementById('ata-assistente').value = ata.assistente;
+            document.getElementById('ata-tecelagem').value = ata.tecelagem || '';
+            document.getElementById('ata-impressao').value = ata.impressao || '';
+            document.getElementById('ata-acabamento').value = ata.acabamento || '';
+            document.getElementById('ata-bpf').value = ata.bpf || '';
+            limparTodosCanvas();
+            carregarAssinatura('canvas-tecelagem', ata.assinatura_tecelagem);
+            carregarAssinatura('canvas-impressao', ata.assinatura_impressao);
+            carregarAssinatura('canvas-acabamento', ata.assinatura_acabamento);
+            carregarAssinatura('canvas-bpf', ata.assinatura_bpf);
+            habilitarEdicaoFormulario(false);
+            document.getElementById('modal-ata').classList.add('active');
+        } catch (error) {
+            console.error('Erro ao visualizar ata:', error);
+            mostrarErro('Erro ao carregar ata');
+        }
+    }
+
+    async function excluirAta(id) {
+        if (!confirm('Tem certeza que deseja excluir esta ata?')) return;
+        
+        try {
+            const response = await fetch(`/api/atas/${id}`, {
+                method: 'DELETE'
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                carregarAtas();
+                mostrarSucesso(result.message);
+            } else {
+                mostrarErro(result.error || 'Erro ao excluir ata');
+            }
+        } catch (error) {
+            console.error('Erro ao excluir ata:', error);
+            mostrarErro('Erro ao conectar com o servidor');
+        }
+    }
+
+    function formatarData(data) {
+        return new Date(data + 'T00:00:00').toLocaleDateString('pt-BR');
+    }
+
+    function mostrarSucesso(mensagem) {
+        showPopup(mensagem, 'success', 'Sucesso');
+    }
+
+    function mostrarErro(mensagem) {
+        showPopup(mensagem, 'error', 'Erro');
+    }
+    
+</script>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-cogs"></i>
+        Recursos
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-industry"></i>
+    <span>Máquinas RAFIBAG</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-industry"></i> Máquinas RAFIBAG</h2>
+    <div class="header-actions">
+        <button class="btn btn-primary" onclick="openMaquinaModal()">
+            <i class="fas fa-plus"></i>
+            Nova Máquina
+        </button>
+    </div>
+</div>
+
+<div class="dashboard-cards">
+    <div class="dashboard-card">
+        <div class="card-icon success">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="maquinas-ativas">-</h3>
+            <p>Máquinas Ativas</p>
+        </div>
+    </div>
+    <div class="dashboard-card">
+        <div class="card-icon warning">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="card-info">
+            <h3 id="maquinas-manutencao">-</h3>
+            <p>Em Manutenção</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-list"></i>
+            Lista de Máquinas RAFIBAG
+        </h3>
+    </div>
+    <div class="card-content">
+        <div id="maquinas-grid" class="grid-container">
+            <!-- Máquinas serão carregadas aqui -->
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Nova/Editar Máquina -->
+<div id="maquina-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modal-title">
+                <i class="fas fa-industry"></i>
+                Nova Máquina
+            </h3>
+            <button class="modal-close" onclick="closeMaquinaModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form id="maquina-form" class="modal-form">
+            <input type="hidden" id="maquina-id">
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="maquina-codigo">Código *</label>
+                    <input type="text" id="maquina-codigo" name="codigo" required maxlength="20">
+                    <span class="form-help">Código único da máquina</span>
+                </div>
+                <div class="form-group">
+                    <label for="maquina-nome">Nome *</label>
+                    <input type="text" id="maquina-nome" name="nome" required maxlength="100">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="maquina-setor">Setor</label>
+                    <select id="maquina-setor" name="setor">
+                        <option value="">Sem setor específico</option>
+                        <option value="Célula de Corte">Célula de Corte</option>
+                        <option value="Célula 01">Célula 01</option>
+                    </select>
+                    <span class="form-help">Defina o setor para aparecer na grade correspondente</span>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="maquina-status">Status</label>
+                    <select id="maquina-status" name="status">
+                        <option value="Operando">Operando</option>
+                        <option value="Parada">Parada</option>
+                        <option value="Manutenção">Manutenção</option>
+                    </select>
+                </div>
+            </div>
+            
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="closeMaquinaModal()">
+                <i class="fas fa-times"></i>
+                Cancelar
+            </button>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                 Salvar
+            </button>
+        </div>
+    </form>
+    </div>
+</div>
+
+<!-- Modal de Confirmação de Exclusão -->
+<div id="confirm-delete-modal" class="modal">
+    <div class="modal-content" style="max-width: 400px;">
+        <div class="modal-header">
+            <h3>
+                <i class="fas fa-exclamation-triangle" style="color: var(--error-color);"></i>
+                Confirmar Exclusão
+            </h3>
+            <button class="modal-close" onclick="closeConfirmDeleteModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-form">
+            <p>Tem certeza que deseja excluir a máquina <strong id="delete-machine-name"></strong>?</p>
+            <p style="color: var(--text-muted); font-size: 12px;">
+                <i class="fas fa-info-circle"></i>
+                Esta ação não pode ser desfeita.
+            </p>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeConfirmDeleteModal()">
+                    <i class="fas fa-times"></i>
+                    Cancelar
+                </button>
+                <button type="button" class="btn btn-error" onclick="confirmDeleteMachine()">
+                    <i class="fas fa-trash"></i>
+                    Excluir
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+window.APP_MACHINE_SETOR = 'RAFIBAG';
+window.APP_MACHINE_SIMPLIFIED = true;
+</script>
+<script src="{{ url_for('static', filename='js/maquinas.js') }}"></script>
+{% endblock %}
