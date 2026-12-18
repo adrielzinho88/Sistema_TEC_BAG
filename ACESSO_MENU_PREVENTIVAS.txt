@@ -1,0 +1,309 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                     SISTEMA DE MANUTENCAO PREVENTIVA                       ║
+║                          ACESSO E UTILIZACAO                               ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ 🌐 ACESSO AO SISTEMA                                                       │
+└────────────────────────────────────────────────────────────────────────────┘
+
+   URL: http://127.0.0.1:5000
+   Usuario: admin
+   Senha: admin
+
+   Depois de fazer login, o menu lateral mostrará a nova seção:
+   
+   # MANUTENCAO PREVENTIVA (NOVO!)
+   ├── MODELOS
+   │   ├── Listar Modelos        → Ver todas as preventivas
+   │   └── Novo Modelo          → Criar nova preventiva
+   ├── EXECUCOES
+   │   ├── Listar Execuções      → Ver registros de preventivas
+   │   └── Nova Execução        → Registrar nova preventiva
+   └── RELATORIOS
+       └── Relatório            → Ver conformidade geral
+
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ 📋 MODELO JA CARREGADO: RQ10.004                                           │
+└────────────────────────────────────────────────────────────────────────────┘
+
+   Nome: Controle de Execução - Botoeiras e Motores 2025
+   Tipo: Manutenção Elétrica
+   Intervalo: 7 dias
+   Duração Estimada: 60 minutos
+   Itens: 20+ campos (Tensão, Temperatura, Verificações, etc)
+
+   Status: ✅ Pronto para usar
+   Localização: http://127.0.0.1:5000/preventiva/modelos
+
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ 🎯 COMO USAR - GUIA RAPIDO                                                 │
+└────────────────────────────────────────────────────────────────────────────┘
+
+   PASSO 1: Visualizar Modelo
+   ─────────────────────────
+   1. Login no sistema (admin/admin)
+   2. Menu lateral → # MANUTENCAO PREVENTIVA
+   3. Clique em "Listar Modelos"
+   4. Veja "RQ10.004" na lista
+   5. Clique em "Visualizar"
+   6. Veja os 20+ itens do checklist
+
+
+   PASSO 2: Criar Execução (Registrar Preventiva)
+   ──────────────────────────────────────────────
+   1. Menu → # MANUTENCAO PREVENTIVA
+   2. Clique em "Listar Execuções"
+   3. Clique em "Nova Execução"
+   4. Preencha:
+      - Modelo: RQ10.004 (Botoeiras e Motores)
+      - O.S.: OS-001 (seu número de ordem de serviço)
+      - Técnico: Seu nome
+      - Data Planejada: Hoje (ou outra data)
+   5. Clique em "Salvar"
+
+
+   PASSO 3: Registrar Respostas
+   ──────────────────────────
+   1. Na lista de Execuções, clique na que acabou de criar
+   2. Preencha cada campo:
+      
+      ├─ Item 1: "Verificar botoeiras de emergência"
+      │          Tipo: SIM/NÃO
+      │          Sua resposta: SIM
+      │          Esperado: SIM
+      │          Resultado: ✅ CONFORME
+      │
+      ├─ Item 2: "Tensão da rede (V)"
+      │          Tipo: Numérico (220-240)
+      │          Sua resposta: 228
+      │          Range: 220-240
+      │          Resultado: ✅ CONFORME
+      │
+      ├─ Item 3: "Temperatura do motor principal (C)"
+      │          Tipo: Temperatura (50-80)
+      │          Sua resposta: 72
+      │          Range: 50-80
+      │          Resultado: ✅ CONFORME
+      │
+      └─ Item N: "Observações gerais"
+                 Tipo: Texto Livre
+                 Sua resposta: "Tudo normal, sem problemas"
+                 Resultado: ✅ CONFORME (preenchido)
+   
+   3. Clique em "Salvar"
+
+
+   PASSO 4: Ver Resultado
+   ───────────────────
+   1. Na lista de Execuções, clique na execução que registrou
+   2. Veja o resumo:
+      - Total de itens: 20+
+      - Conformes: 20+
+      - Não-conformes: 0
+      - CONFORMIDADE GERAL: 100% ✅
+   3. Cada item mostra seu status:
+      ✅ CONFORME (verde)
+      ❌ NÃO CONFORME (vermelho)
+   4. Clique em "Relatório" para ver gráficos
+
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ 🔍 VALIDAÇÃO AUTOMATICA                                                    │
+└────────────────────────────────────────────────────────────────────────────┘
+
+   O sistema valida AUTOMATICAMENTE cada resposta:
+
+   ✓ SIM/NAO
+     Resposta = SIM esperado → ✅ CONFORME
+     Resposta = NAO esperado → ❌ NAO CONFORME
+
+   ✓ VALOR_NUMERICO (Tensão, Pressão, etc)
+     valor_min ≤ Resposta ≤ valor_max → ✅ CONFORME
+     Fora do range → ❌ NAO CONFORME
+
+   ✓ TEMPERATURA (Motor, Rolamento, etc)
+     valor_min ≤ Resposta ≤ valor_max → ✅ CONFORME
+     Fora do range → ❌ NAO CONFORME
+
+   ✓ TEXTO_LIVRE (Observações)
+     Campo preenchido → ✅ CONFORME
+     Campo vazio → ❌ NAO CONFORME
+
+   Conformidade Geral = (Itens conformes / Total itens) × 100%
+
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ 📊 FUNCIONALIDADES DISPONIVEIS                                             │
+└────────────────────────────────────────────────────────────────────────────┘
+
+   ✅ MODELOS
+      • Listar todos os modelos
+      • Visualizar detalhes
+      • Editar modelo
+      • Deletar modelo
+      • Criar novo modelo
+      • Adicionar/remover itens do checklist
+      • Configurar tipos de resposta
+
+   ✅ EXECUCOES
+      • Listar todas as execuções
+      • Filtrar por modelo, data, técnico
+      • Visualizar detalhes
+      • Registrar respostas
+      • Validação automática de conformidade
+      • Auditoria (quem fez, quando)
+
+   ✅ RELATORIOS
+      • Conformidade por modelo
+      • Histórico de execuções
+      • Tendências (gráficos)
+      • Problemas recorrentes
+      • Exportar dados (futuro)
+
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ 🗂️ ARQUIVOS E LOCALIZACOES                                                 │
+└────────────────────────────────────────────────────────────────────────────┘
+
+   MODELOS DE DADOS:
+   └─ app/models/preventivas.py        (5 modelos SQLAlchemy)
+   
+   ROTAS E CONTROLADORES:
+   └─ app/routes/preventivas.py        (15+ endpoints)
+   
+   TEMPLATES HTML:
+   └─ app/templates/preventiva_*.html  (8 templates)
+   
+   CONTROLE DE ACESSO:
+   └─ app/access_control.py            (permissões por página)
+   
+   MENU LATERAL:
+   └─ app/templates/base.html          (integração ao menu)
+   
+   BANCO DE DADOS:
+   └─ test_preventiva.db               (SQLite local para teste)
+
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ 🚀 IMPORTAR NOVAS PREVENTIVAS                                              │
+└────────────────────────────────────────────────────────────────────────────┘
+
+   Para adicionar RQ10.005 (Mecânica), RQ10.006 (Hidráulica), etc:
+   
+   1. Consulte: EXEMPLOS_PREVENTIVAS.py
+   2. Veja como estruturar a planilha Excel
+   3. Execute o script de importação
+   4. Modelos ficarão disponíveis no sistema
+   
+   Tipos suportados:
+   - Eletrica (RQ10.004 - já carregado)
+   - Mecanica (exemplo em EXEMPLOS_PREVENTIVAS.py)
+   - Hidraulica
+   - Pneumatica
+   - Civil
+   - Outros (adicione conforme necessário)
+
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ ⚙️ CONFIGURACOES TECNICAS                                                   │
+└────────────────────────────────────────────────────────────────────────────┘
+
+   BANCO DE DADOS:
+   - Tipo: SQLite (teste) / PostgreSQL (produção)
+   - Tabelas:
+     • tipos_manutencao        (tipos de manutenção)
+     • modelos_preventiva      (modelos/checklists)
+     • itens_preventiva        (itens do checklist)
+     • execucoes_preventiva    (execuções registradas)
+     • respostas_item_preventiva (respostas dos itens)
+
+   AUTENTICACAO:
+   - Sistema: Flask-Login
+   - Autorização: app/access_control.py
+   - Roles: Admin (acesso total), Usuários normais
+
+   AUDITORIA:
+   - Quem criou: criado_por
+   - Quando: criado_em
+   - Quem atualizou: atualizado_por
+   - Quando: atualizado_em
+
+   PERFORMANCE:
+   - Índices em Foreign Keys
+   - Lazy loading de relacionamentos
+   - Paginação em listagens
+
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ 🎓 EXEMPLOS DE CENARIOS                                                    │
+└────────────────────────────────────────────────────────────────────────────┘
+
+   CENARIO 1: Preventiva Conforme (100%)
+   ─────────────────────────────────
+   - Registra todas as respostas dentro dos limites
+   - Sistema marca: ✅ CONFORME
+   - Conformidade geral: 100%
+   - Resultado: Máquina operando normalmente
+
+   CENARIO 2: Preventiva com Problema
+   ─────────────────────────────────
+   - Um item sai do range (ex: temperatura 92°C, máx 80°C)
+   - Sistema marca: ❌ NÃO CONFORME
+   - Conformidade geral: 95% (19/20 itens conformes)
+   - Resultado: Alerta para manutenção urgente
+
+   CENARIO 3: Histórico de Problemas
+   ────────────────────────────────
+   - Mesmo item falha em múltiplas execuções
+   - Relatório mostra tendência
+   - Exemplo: "Rolamento sempre acima de 80°C"
+   - Recomendação: Manutenção corretiva necessária
+
+   CENARIO 4: Comparar Modelos
+   ──────────────────────────
+   - RQ10.004 (Eletrica): 100% de conformidade
+   - RQ10.005 (Mecanica): 85% de conformidade
+   - RQ10.006 (Hidraulica): 92% de conformidade
+   - Resultado: Priorizar mecanica para manutenção
+
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│ 📞 SUPORTE E DOCUMENTACAO                                                   │
+└────────────────────────────────────────────────────────────────────────────┘
+
+   Documentação:
+   - STATUS_PREVENTIVAS.md         (status e resumo)
+   - EXEMPLOS_PREVENTIVAS.py       (exemplos de código)
+   - ACESSO_MENU_PREVENTIVAS.txt   (este arquivo)
+   - RODANDO_AGORA.md              (instruções iniciais)
+
+   Arquivos de Configuração:
+   - app/models/preventivas.py     (modelos de dados)
+   - app/routes/preventivas.py     (rotas e lógica)
+   - app/access_control.py         (permissões)
+   - app/templates/base.html       (menu)
+
+   Contato:
+   - Sistema: http://127.0.0.1:5000
+   - Flask: Rodando em Windows
+   - Banco: SQLite local (test_preventiva.db)
+
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                           RESUMO FINAL                                      ║
+║                                                                              ║
+║  ✅ Sistema 100% funcional e integrado ao menu                             ║
+║  ✅ RQ10.004 (Botoeiras e Motores) já carregado                            ║
+║  ✅ Validação automática de conformidade                                    ║
+║  ✅ Interface amigável no navegador                                         ║
+║  ✅ Auditoria completa de todas as ações                                    ║
+║  ✅ Pronto para adicionar mais preventivas (Mecânica, Hidráulica, etc)     ║
+║                                                                              ║
+║  Acesso: http://127.0.0.1:5000                                             ║
+║  Menu: # MANUTENCAO PREVENTIVA                                             ║
+║                                                                              ║
+║  Aproveite! 🚀                                                              ║
+╚════════════════════════════════════════════════════════════════════════════╝

@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h1>Relatórios de Manutenção Preventiva</h1>
+
+    <!-- Estatísticas Gerais -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center bg-primary text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Total de Modelos</h6>
+                    <p class="card-text display-4">{{ total_modelos }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-info text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Total de Execuções</h6>
+                    <p class="card-text display-4">{{ total_execucoes }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-success text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Execuções Concluídas</h6>
+                    <p class="card-text display-4">{{ execucoes_concluidas }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-danger text-white">
+                <div class="card-body">
+                    <h6 class="card-title">Em Atraso</h6>
+                    <p class="card-text display-4">{{ execucoes_em_atraso }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Taxa de Conformidade -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="mb-0"><i class="fa fa-chart-pie"></i> Taxa de Conformidade Geral</h5>
+                </div>
+                <div class="card-body text-center">
+                    <div style="font-size: 48px; font-weight: bold; color: #28a745;">
+                        {{ "%.1f"|format(taxa_conformidade) }}%
+                    </div>
+                    <p class="text-muted">{{ execucoes_conforme }} de {{ total_execucoes }} execuções conformes</p>
+                    
+                    <div class="progress" style="height: 30px;">
+                        <div class="progress-bar bg-success" role="progressbar" 
+                             style="width: {{ taxa_conformidade }}%;" 
+                             aria-valuenow="{{ taxa_conformidade }}" 
+                             aria-valuemin="0" 
+                             aria-valuemax="100">
+                            {{ "%.1f"|format(taxa_conformidade) }}%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fa fa-tasks"></i> Status das Execuções</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Concluídas
+                            <span class="badge bg-success rounded-pill">{{ execucoes_concluidas }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Em Execução
+                            <span class="badge bg-info rounded-pill">{{ total_execucoes - execucoes_concluidas - execucoes_em_atraso }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Em Atraso
+                            <span class="badge bg-danger rounded-pill">{{ execucoes_em_atraso }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Últimas Execuções -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fa fa-history"></i> Últimas 10 Execuções</h5>
+        </div>
+        <div class="card-body">
+            {% if ultimas_execucoes %}
+            <div class="table-responsive">
+                <table class="table table-hover table-striped">
+                    <thead class="table-light">
+                        <tr>
+                            <th>OS</th>
+                            <th>Modelo</th>
+                            <th>Data Execução</th>
+                            <th>Técnico</th>
+                            <th>Status</th>
+                            <th>Conformidade</th>
+                            <th>Duração</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exec in ultimas_execucoes %}
+                        <tr>
+                            <td><strong>{{ exec.numero_os }}</strong></td>
+                            <td>{{ exec.modelo.codigo if exec.modelo else '—' }}</td>
+                            <td>{{ exec.data_execucao.strftime('%d/%m/%Y') if exec.data_execucao else '—' }}</td>
+                            <td>{{ exec.tecnico or '—' }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if exec.status == 'Concluída' %}bg-success
+                                    {% elif exec.status == 'Em Execução' %}bg-info
+                                    {% elif exec.status == 'Cancelada' %}bg-danger
+                                    {% else %}bg-warning
+                                    {% endif %}">
+                                    {{ exec.status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if exec.em_conformidade is None %}
+                                <span class="badge bg-secondary">—</span>
+                                {% elif exec.em_conformidade %}
+                                <span class="badge bg-success">✓ Conforme</span>
+                                {% else %}
+                                <span class="badge bg-danger">✗ Não Conforme</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if exec.duracao_minutos %}
+                                {{ exec.duracao_minutos }} min
+                                {% else %}
+                                —
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('preventiva.ver_execucao', execucao_id=exec.id) }}" class="btn btn-sm btn-info">
+                                    <i class="fa fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="fa fa-info-circle"></i> Nenhuma execução registrada ainda.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Ações -->
+    <div class="mt-4 text-center">
+        <a href="{{ url_for('preventiva.listar_modelos') }}" class="btn btn-primary">
+            <i class="fa fa-list"></i> Modelos de Preventiva
+        </a>
+        <a href="{{ url_for('preventiva.listar_execucoes') }}" class="btn btn-secondary">
+            <i class="fa fa-tasks"></i> Execuções
+        </a>
+        {% if has_page_access('preventiva_execucoes_criar') %}
+        <a href="{{ url_for('preventiva.criar_execucao') }}" class="btn btn-success">
+            <i class="fa fa-plus"></i> Nova Execução
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

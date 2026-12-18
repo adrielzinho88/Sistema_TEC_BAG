@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>{% if modelo %}Editar Modelo: {{ modelo.codigo }}{% else %}Novo Modelo de Preventiva{% endif %}</h1>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fa fa-cog"></i> 
+                        {% if modelo %}Dados do Modelo{% else %}Informações Básicas{% endif %}
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" class="needs-validation">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="codigo" class="form-label">Código da Preventiva *</label>
+                                <input type="text" class="form-control" id="codigo" name="codigo" 
+                                       value="{{ modelo.codigo if modelo else '' }}" 
+                                       {% if modelo %}readonly{% else %}required{% endif %}
+                                       placeholder="Ex: RQ10.004">
+                                <small class="text-muted">Ex: RQ10.004 (Controle Botoeiras e Motores)</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="tipo_manutencao_id" class="form-label">Tipo de Manutenção *</label>
+                                <select class="form-select" id="tipo_manutencao_id" name="tipo_manutencao_id" required>
+                                    <option value="">Selecione...</option>
+                                    {% for tipo in tipos %}
+                                    <option value="{{ tipo.id }}" 
+                                            {% if modelo and modelo.tipo_manutencao_id == tipo.id %}selected{% endif %}>
+                                        {{ tipo.nome }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label for="titulo" class="form-label">Título da Preventiva *</label>
+                                <input type="text" class="form-control" id="titulo" name="titulo" 
+                                       value="{{ modelo.titulo if modelo else '' }}" required
+                                       placeholder="Ex: Controle de Execução - Botoeiras e motores 2025">
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="setor" class="form-label">Setor *</label>
+                                <select class="form-select" id="setor" name="setor" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="Polijuta" {% if modelo and modelo.setor == 'Polijuta' %}selected{% endif %}>Polijuta</option>
+                                    <option value="Rafibag" {% if modelo and modelo.setor == 'Rafibag' %}selected{% endif %}>Rafibag</option>
+                                    <option value="Supra" {% if modelo and modelo.setor == 'Supra' %}selected{% endif %}>Supra</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="responsavel_padrao" class="form-label">Responsável Padrão</label>
+                                <input type="text" class="form-control" id="responsavel_padrao" name="responsavel_padrao" 
+                                       value="{{ modelo.responsavel_padrao if modelo else '' }}"
+                                       placeholder="Ex: Manutenção Elétrica">
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="intervalo_dias" class="form-label">Intervalo (Dias)</label>
+                                <input type="number" class="form-control" id="intervalo_dias" name="intervalo_dias" 
+                                       value="{{ modelo.intervalo_dias if modelo else '' }}"
+                                       placeholder="30" min="1">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="intervalo_horas" class="form-label">Intervalo (Horas)</label>
+                                <input type="number" class="form-control" id="intervalo_horas" name="intervalo_horas" 
+                                       value="{{ modelo.intervalo_horas if modelo else '' }}"
+                                       placeholder="720" min="1">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="duracao_estimada_minutos" class="form-label">Duração Estimada (min)</label>
+                                <input type="number" class="form-control" id="duracao_estimada_minutos" name="duracao_estimada_minutos" 
+                                       value="{{ modelo.duracao_estimada_minutos if modelo else '' }}"
+                                       placeholder="60" min="1">
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label for="descricao" class="form-label">Descrição / Observações</label>
+                                <textarea class="form-control" id="descricao" name="descricao" rows="4">{{ modelo.descricao if modelo else '' }}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa fa-save"></i> Salvar Modelo
+                                </button>
+                                <a href="{{ url_for('preventiva.listar_modelos') }}" class="btn btn-secondary">
+                                    <i class="fa fa-times"></i> Cancelar
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Painel de Ajuda/Info -->
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fa fa-question-circle"></i> Ajuda</h5>
+                </div>
+                <div class="card-body">
+                    <p class="small">
+                        <strong>Código:</strong> Identifica unicamente a preventiva (Ex: RQ10.004)
+                    </p>
+                    <p class="small">
+                        <strong>Tipo:</strong> Categoriza o tipo de manutenção (Elétrica, Mecânica, etc)
+                    </p>
+                    <p class="small">
+                        <strong>Intervalo:</strong> Define com que frequência a preventiva deve ser executada (dias ou horas)
+                    </p>
+                    <p class="small">
+                        <strong>Duração:</strong> Tempo médio estimado para executar a preventiva
+                    </p>
+                </div>
+            </div>
+
+            {% if modelo %}
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fa fa-tasks"></i> Itens do Checklist</h5>
+                </div>
+                <div class="card-body">
+                    {% if itens %}
+                    <div class="list-group list-group-sm mb-3" style="max-height: 300px; overflow-y: auto;">
+                        {% for item in itens %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted">{{ item.numero_item }}.</small>
+                                <small>{{ item.descricao[:50] }}{% if item.descricao|length > 50 %}...{% endif %}</small>
+                            </div>
+                            {% if has_page_access('preventiva_modelos_editar') %}
+                            <form method="POST" action="{{ url_for('preventiva.deletar_item', item_id=item.id) }}" style="margin: 0;">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Remover item?')">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted small">Nenhum item adicionado ainda</p>
+                    {% endif %}
+
+                    {% if has_page_access('preventiva_modelos_editar') %}
+                    <form method="POST" action="{{ url_for('preventiva.criar_item', modelo_id=modelo.id) }}" class="mt-3">
+                        <div class="input-group input-group-sm mb-2">
+                            <input type="text" class="form-control" name="descricao" placeholder="Descrição do item" required>
+                            <select class="form-select form-select-sm" name="tipo_resposta" style="max-width: 120px;">
+                                <option value="SIM_NAO">Sim/Não</option>
+                                <option value="VALOR_NUMERICO">Valor</option>
+                                <option value="TEMPERATURA">Temperatura</option>
+                                <option value="LIVRE">Livre</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="fa fa-plus"></i>
+                            </button>
+                        </div>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.list-group-sm .list-group-item {
+    padding: 0.5rem 0.75rem;
+}
+</style>
+{% endblock %}

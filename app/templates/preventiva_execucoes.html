@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>Execuções de Preventivas</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            {% if has_page_access('preventiva_execucoes_criar') %}
+            <a href="{{ url_for('preventiva.criar_execucao') }}" class="btn btn-primary">
+                <i class="fa fa-plus"></i> Nova Execução
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <label for="filtro_modelo" class="form-label">Modelo</label>
+                    <select name="modelo_id" id="filtro_modelo" class="form-select">
+                        <option value="">Todos</option>
+                        {% for modelo in modelos %}
+                        <option value="{{ modelo.id }}" {% if modelo.id == filtro_modelo_id %}selected{% endif %}>
+                            {{ modelo.codigo }} — {{ modelo.titulo[:40] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="filtro_status" class="form-label">Status</label>
+                    <select name="status" id="filtro_status" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="Planejada" {% if filtro_status == 'Planejada' %}selected{% endif %}>Planejada</option>
+                        <option value="Em Execução" {% if filtro_status == 'Em Execução' %}selected{% endif %}>Em Execução</option>
+                        <option value="Concluída" {% if filtro_status == 'Concluída' %}selected{% endif %}>Concluída</option>
+                        <option value="Cancelada" {% if filtro_status == 'Cancelada' %}selected{% endif %}>Cancelada</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="filtro_setor" class="form-label">Setor</label>
+                    <input type="text" name="setor" id="filtro_setor" class="form-control" value="{{ filtro_setor }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="pagina" class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-secondary w-100">
+                        <i class="fa fa-search"></i> Filtrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Estatísticas Rápidas -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">Total</h5>
+                    <p class="card-text"><strong class="fs-4">{{ execucoes.total }}</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabela de Execuções -->
+    {% if execucoes.items %}
+    <div class="table-responsive">
+        <table class="table table-hover table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>OS</th>
+                    <th>Modelo</th>
+                    <th>Data Planejamento</th>
+                    <th>Data Execução</th>
+                    <th>Semana</th>
+                    <th>Técnico</th>
+                    <th>Status</th>
+                    <th>Conformidade</th>
+                    <th>Duração</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for exec in execucoes.items %}
+                <tr>
+                    <td><strong>{{ exec.numero_os }}</strong></td>
+                    <td>
+                        <small>{{ exec.modelo.codigo }}</small>
+                    </td>
+                    <td>{{ exec.data_planejamento.strftime('%d/%m/%Y') if exec.data_planejamento else '-' }}</td>
+                    <td>
+                        {% if exec.data_execucao %}
+                            {{ exec.data_execucao.strftime('%d/%m/%Y') }}
+                            {% if exec.dias_de_atraso > 0 %}
+                            <span class="badge bg-danger">+{{ exec.dias_de_atraso }}d</span>
+                            {% elif exec.dias_de_atraso < 0 %}
+                            <span class="badge bg-success">{{ exec.dias_de_atraso }}d</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ exec.semana if exec.semana else '-' }}</td>
+                    <td>{{ exec.tecnico if exec.tecnico else '-' }}</td>
+                    <td>
+                        <span class="badge 
+                            {% if exec.status == 'Concluída' %}bg-success
+                            {% elif exec.status == 'Em Execução' %}bg-info
+                            {% elif exec.status == 'Cancelada' %}bg-danger
+                            {% else %}bg-warning
+                            {% endif %}">
+                            {{ exec.status }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if exec.em_conformidade is none %}
+                        <span class="badge bg-secondary">—</span>
+                        {% elif exec.em_conformidade %}
+                        <span class="badge bg-success">Conforme</span>
+                        {% else %}
+                        <span class="badge bg-danger">Não Conforme</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if exec.duracao_minutos %}
+                        {{ exec.duracao_minutos }} min
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('preventiva.ver_execucao', execucao_id=exec.id) }}" class="btn btn-sm btn-info">
+                            <i class="fa fa-eye"></i> Ver
+                        </a>
+                        {% if has_page_access('preventiva_execucoes_registrar') and exec.status != 'Concluída' %}
+                        <a href="{{ url_for('preventiva.registrar_execucao', execucao_id=exec.id) }}" class="btn btn-sm btn-warning">
+                            <i class="fa fa-edit"></i> Registrar
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginação -->
+    {% if execucoes.pages > 1 %}
+    <nav class="mt-4" aria-label="Paginação">
+        <ul class="pagination justify-content-center">
+            {% if execucoes.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('preventiva.listar_execucoes', pagina=1) }}">Primeira</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('preventiva.listar_execucoes', pagina=execucoes.prev_num) }}">Anterior</a>
+            </li>
+            {% endif %}
+
+            {% for page_num in execucoes.iter_pages() %}
+                {% if page_num %}
+                    {% if page_num == execucoes.page %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_num }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('preventiva.listar_execucoes', pagina=page_num) }}">{{ page_num }}</a>
+                    </li>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+
+            {% if execucoes.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('preventiva.listar_execucoes', pagina=execucoes.next_num) }}">Próximo</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('preventiva.listar_execucoes', pagina=execucoes.pages) }}">Última</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="alert alert-info">
+        <i class="fa fa-info-circle"></i> Nenhuma execução encontrada.
+        {% if has_page_access('preventiva_execucoes_criar') %}
+        <a href="{{ url_for('preventiva.criar_execucao') }}">Crie uma nova</a>.
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

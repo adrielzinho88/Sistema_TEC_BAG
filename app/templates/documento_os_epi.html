@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ordem de Serviço – EPI #{{ r.numero }}</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+        background: #f0f0f0;
+        padding: 20px;
+    }
+
+    .print-btn {
+        display: block;
+        margin: 0 auto 16px;
+        padding: 8px 24px;
+        background: #1565C0;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        font-size: 13px;
+        cursor: pointer;
+    }
+    .print-btn:hover { background: #0d47a1; }
+
+    .os-page {
+        background: #fff;
+        width: 210mm;
+        min-height: 297mm;
+        margin: 0 auto;
+        padding: 12mm 14mm;
+        border: 1px solid #ccc;
+    }
+
+    /* Título principal */
+    .os-titulo {
+        text-align: center;
+        font-size: 18px;
+        font-weight: bold;
+        border: 2px solid #000;
+        padding: 6px;
+        margin-bottom: 4px;
+        letter-spacing: 2px;
+    }
+
+    /* Cabeçalho legal */
+    .os-subtitulo {
+        border: 1px solid #000;
+        border-top: none;
+        padding: 5px 7px;
+        font-size: 10px;
+        margin-bottom: 6px;
+        line-height: 1.5;
+    }
+    .os-subtitulo strong { display: block; margin-bottom: 2px; }
+
+    /* Campos OBRA / DATA / NOME / FUNÇÃO */
+    .os-campos {
+        border: 1px solid #000;
+        margin-bottom: 6px;
+    }
+    .os-campos-row {
+        display: flex;
+        border-bottom: 1px solid #000;
+    }
+    .os-campos-row:last-child { border-bottom: none; }
+    .os-campo {
+        flex: 1;
+        padding: 5px 7px;
+        border-right: 1px solid #000;
+    }
+    .os-campo:last-child { border-right: none; }
+    .os-campo-label { font-weight: bold; }
+    .os-campo-valor { margin-top: 2px; min-height: 16px; }
+
+    /* Seções da OS */
+    .os-secao-titulo {
+        background: #000;
+        color: #fff;
+        text-align: center;
+        font-weight: bold;
+        padding: 3px;
+        font-size: 10.5px;
+        margin-bottom: 0;
+    }
+    .os-secao-corpo {
+        border: 1px solid #000;
+        border-top: none;
+        padding: 5px 7px;
+        margin-bottom: 6px;
+        line-height: 1.6;
+    }
+    .os-secao-corpo p { margin-bottom: 3px; }
+    .os-secao-corpo ul { padding-left: 14px; }
+    .os-secao-corpo li { margin-bottom: 1px; }
+    .os-obs-italic { font-style: italic; font-weight: normal; margin-top: 4px; display: block; }
+    .os-obs-bold { font-weight: bold; font-style: italic; display: block; margin-top: 3px; }
+
+    /* Área de EPI entregue */
+    .os-epi-box {
+        border: 2px solid #000;
+        margin-top: 10px;
+        margin-bottom: 10px;
+    }
+    .os-epi-box-titulo {
+        background: #000;
+        color: #fff;
+        text-align: center;
+        font-weight: bold;
+        padding: 3px;
+        font-size: 10.5px;
+    }
+    .os-epi-box-corpo {
+        padding: 6px 10px;
+    }
+    .os-epi-item {
+        padding: 4px 0;
+        border-bottom: 1px dashed #aaa;
+        display: grid;
+        grid-template-columns: 20px 1fr auto auto auto;
+        gap: 6px;
+        align-items: baseline;
+    }
+    .os-epi-item:last-child { border-bottom: none; }
+    .os-epi-num { font-weight: bold; }
+    .os-epi-campo-label { font-weight: bold; font-size: 9px; color: #555; white-space: nowrap; }
+    .os-epi-campo-valor { font-size: 10px; white-space: nowrap; }
+    .os-epi-campo { display: flex; flex-direction: column; align-items: flex-start; min-width: 70px; }
+
+    /* Assinatura */
+    .os-assinatura-area {
+        margin-top: 14px;
+        border: 1px solid #000;
+        padding: 8px 10px;
+    }
+    .os-assinatura-label {
+        font-weight: bold;
+        font-size: 10px;
+        margin-bottom: 6px;
+        text-align: center;
+    }
+    .os-assinatura-img {
+        display: block;
+        max-width: 320px;
+        max-height: 120px;
+        margin: 0 auto 4px;
+        border-bottom: 1px solid #000;
+    }
+    .os-assinatura-nome {
+        text-align: center;
+        font-size: 10px;
+        margin-top: 3px;
+    }
+    .os-assinatura-data {
+        text-align: center;
+        font-size: 9px;
+        color: #555;
+        margin-top: 1px;
+    }
+
+    /* Foto (opcional) */
+    .os-foto-area {
+        margin-top: 10px;
+        text-align: center;
+    }
+    .os-foto-label {
+        font-weight: bold;
+        font-size: 10px;
+        margin-bottom: 4px;
+    }
+    .os-foto-img {
+        max-width: 260px;
+        max-height: 200px;
+        border: 1px solid #ccc;
+    }
+
+    .epi-add-btn {
+        display: block;
+        width: 100%;
+        padding: 5px;
+        background: #e8f0fe;
+        color: #1565C0;
+        border: 1px dashed #1565C0;
+        border-top: none;
+        font-size: 11px;
+        cursor: pointer;
+        text-align: center;
+    }
+    .epi-add-btn:hover { background: #d0e4ff; }
+    .epi-remove-btn {
+        margin-left: auto;
+        background: none;
+        border: none;
+        color: #c00;
+        cursor: pointer;
+        font-size: 12px;
+        padding: 0 4px;
+    }
+    .epi-input {
+        flex: 1;
+        border: none;
+        border-bottom: 1px dashed #bbb;
+        outline: none;
+        font-size: 11px;
+        font-family: Arial, sans-serif;
+        background: transparent;
+    }
+
+    @media print {
+        body { background: #fff; padding: 0; }
+        .print-btn { display: none; }
+        .epi-add-btn { display: none !important; }
+        .epi-remove-btn { display: none !important; }
+        .epi-input { border-bottom: none; }
+        .os-page {
+            border: none;
+            width: 100%;
+            padding: 8mm 10mm;
+            margin: 0;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="os-page">
+
+    <div class="os-titulo">ORDEM DE SERVIÇO</div>
+
+    {% if not preview %}
+    <div class="os-campos">
+        <div class="os-campos-row">
+            <div class="os-campo" style="flex:2">
+                <span class="os-campo-label">Setor:</span>
+                <div class="os-campo-valor">{{ r.setor or 'TEC.BAG' }}</div>
+            </div>
+            <div class="os-campo" style="flex:1">
+                <span class="os-campo-label">DATA:</span>
+                <div class="os-campo-valor">
+                    {% if r.data_liberacao %}{{ r.data_liberacao.strftime('%d/%m/%Y') }}{% else %}—{% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="os-campos-row">
+            <div class="os-campo" style="flex:2">
+                <span class="os-campo-label">NOME:</span>
+                <div class="os-campo-valor">{{ r.colaborador or r.solicitante }}</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="os-secao-titulo">MEDIDAS PREVENTIVAS</div>
+    <div class="os-secao-corpo" style="border-top:1px solid #000; margin-bottom:0;">
+        <ul>
+        <li>Manter o local limpo e organizado. A bagunça é causador de acidentes constantemente;</li>
+        <li>Utilizar os equipamentos de proteção individual (EPI) e/ou equipamentos de proteção coletiva (EPC) recomendados para a função;</li>
+        <li>Participar dos exames periódicos quando convocado;</li>
+        <li>Não levantar nem transportar peso acima da sua capacidade física, se precisar, peça ajuda;</li>
+        <li>Posicionar-se corretamente ao levantar cargas, mantendo a coluna sempre ereta;</li>
+        <li>Cumprir as disposições legais e regulamentadoras sobre Segurança e Medicina do Trabalho;</li>
+        <li>Paralisar seu serviço sempre que constatar qualquer irregularidade quanto a sua segurança, comunicando imediatamente a sua supervisão;</li>
+        <li>Todo e qualquer acidente de trabalho deverá ser comunicado imediatamente ao SESMT, fornecendo todas as informações solicitadas, ou ao RH, para que possa ser providenciado os registros necessários e a análise e investigação do acidente, bloqueando suas causas para evitar a sua repetição;</li>
+        <li>Na dúvida quanto aos procedimentos e práticas de segurança, peça orientação à equipe do SESMT;</li>
+        </ul>
+    </div>
+
+    <div class="os-secao-titulo">PROCEDIMENTOS EM CASO DE ACIDENTE DE TRABALHO</div>
+    <div class="os-secao-corpo">
+        <ul>
+        <li>Comunicar imediatamente a supervisão quando da ocorrência de acidente de trabalho, de trajeto ou surgir qualquer tipo de doença profissional;</li>
+        <li>Prestar informações verdadeiras para o preenchimento da ficha de investigação do acidente;</li>
+        </ul>
+    </div>
+
+    <div class="os-secao-titulo">TERMO DE RESPONSABILIDADE</div>
+    <div class="os-secao-corpo">
+        <p>De acordo com o artigo 158, Parágrafo único, da lei 6.5114/77 e da Norma Regulamentadora NR 1, a recusa ao fiel
+            cumprimento desta ORDEM DE SERVIÇO,  no todo ou parte, constituirá <b>ATO FALTOSO</b> sujeitando o funcionário às penalidades
+            previstas na lei. Declaro que fui plenamente orientado quanto aos procedimentos de segurança do trabalho, estando ciente
+            dos riscos decorrentes da atividade, e das sanções disciplinares a que estou sujeito quanto ao seu descumprimento.
+            Comprometo-me a seguir as orientações contidas neste documento, e reconhecendo serem elas indispensáveis a minha
+            segurança e à de meus colegas de trabalho. Declaro ainda saber que atividades e procedimentos não previstos nesta Ordem
+            de Serviço, somente poderão ser exercidas mediante Ordem de Serviço suplementar, expedida por escrito pela coordenação do
+            setor ou Supervisor, com a devida ciência do mesmo.
+        </p>
+
+    <!-- Foto -->
+    {% if r.foto_liberacao %}
+    <div class="os-foto-area">
+        <div class="os-foto-label">Foto</div>
+        <img class="os-foto-img" src="{{ r.foto_liberacao }}" alt="Foto da entrega">
+    </div>
+    {% endif %}
+
+    <!-- Assinatura -->
+    {% if r.assinatura %}
+    <div class="os-assinatura-area">
+        <div class="os-assinatura-label">ASSINATURA DO COLABORADOR – CIENTE DO RECEBIMENTO</div>
+        <img class="os-assinatura-img" src="{{ r.assinatura }}" alt="Assinatura">
+        <div class="os-assinatura-nome">{{ r.colaborador or r.solicitante }}</div>
+        <div class="os-assinatura-data">
+            Liberado por {{ r.liberado_por }}
+            {% if r.data_liberacao %} em {{ r.data_liberacao.strftime('%d/%m/%Y') }}{% endif %}
+            {% if r.hora_liberacao %} às {{ r.hora_liberacao }}{% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+var epiCount = document.querySelectorAll('#epi-lista .os-epi-item').length;
+
+function renumerar() {
+    var itens = document.querySelectorAll('#epi-lista .os-epi-item');
+    itens.forEach(function(item, idx) {
+        var n = item.querySelector('.os-epi-num');
+        if (n) n.textContent = String(idx + 1).padStart(2, '0');
+    });
+    epiCount = itens.length;
+}
+</script>
+</body>
+</html>

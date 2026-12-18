@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-10">
+            <h1>Execução: OS{{ execucao.numero_os }}</h1>
+            <small class="text-muted">
+                {{ modelo.codigo }} — {{ modelo.titulo }}
+            </small>
+        </div>
+        <div class="col-md-2 text-end">
+            {% if has_page_access('preventiva_execucoes_registrar') and execucao.status != 'Concluída' %}
+            <a href="{{ url_for('preventiva.registrar_execucao', execucao_id=execucao.id) }}" class="btn btn-warning btn-sm">
+                <i class="fa fa-edit"></i> Editar
+            </a>
+            {% endif %}
+            <a href="{{ url_for('preventiva.listar_execucoes') }}" class="btn btn-secondary btn-sm">
+                <i class="fa fa-arrow-left"></i> Voltar
+            </a>
+        </div>
+    </div>
+
+    <!-- Informações Gerais -->
+    <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="fa fa-info-circle"></i> Informações da Execução</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <dl class="row">
+                        <dt class="col-sm-6">Status:</dt>
+                        <dd class="col-sm-6">
+                            <span class="badge 
+                                {% if execucao.status == 'Concluída' %}bg-success
+                                {% elif execucao.status == 'Em Execução' %}bg-info
+                                {% elif execucao.status == 'Cancelada' %}bg-danger
+                                {% else %}bg-warning
+                                {% endif %}">
+                                {{ execucao.status }}
+                            </span>
+                        </dd>
+                        <dt class="col-sm-6">Conformidade:</dt>
+                        <dd class="col-sm-6">
+                            {% if execucao.em_conformidade is None %}
+                            <span class="badge bg-secondary">—</span>
+                            {% elif execucao.em_conformidade %}
+                            <span class="badge bg-success">✓ Conforme</span>
+                            {% else %}
+                            <span class="badge bg-danger">✗ Não Conforme</span>
+                            {% endif %}
+                        </dd>
+                    </dl>
+                </div>
+                <div class="col-md-3">
+                    <dl class="row">
+                        <dt class="col-sm-6">Data Plan.:</dt>
+                        <dd class="col-sm-6">{{ execucao.data_planejamento.strftime('%d/%m/%Y') if execucao.data_planejamento else '—' }}</dd>
+                        <dt class="col-sm-6">Data Exec.:</dt>
+                        <dd class="col-sm-6">{{ execucao.data_execucao.strftime('%d/%m/%Y') if execucao.data_execucao else '—' }}</dd>
+                    </dl>
+                </div>
+                <div class="col-md-3">
+                    <dl class="row">
+                        <dt class="col-sm-6">Técnico:</dt>
+                        <dd class="col-sm-6">{{ execucao.tecnico or '—' }}</dd>
+                        <dt class="col-sm-6">Supervisor:</dt>
+                        <dd class="col-sm-6">{{ execucao.supervisor or '—' }}</dd>
+                    </dl>
+                </div>
+                <div class="col-md-3">
+                    <dl class="row">
+                        <dt class="col-sm-6">Duração:</dt>
+                        <dd class="col-sm-6">
+                            {% if execucao.duracao_minutos %}
+                            {{ (execucao.duracao_minutos // 60) }}h {{ (execucao.duracao_minutos % 60) }}min
+                            {% else %}
+                            —
+                            {% endif %}
+                        </dd>
+                        <dt class="col-sm-6">Semana:</dt>
+                        <dd class="col-sm-6">{{ execucao.semana or '—' }}</dd>
+                    </dl>
+                </div>
+            </div>
+
+            {% if execucao.observacoes_gerais %}
+            <div class="mt-3 p-3 bg-light rounded">
+                <strong>Observações Gerais:</strong>
+                <p class="mb-0">{{ execucao.observacoes_gerais }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Resultados do Checklist -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fa fa-tasks"></i> Resultados do Checklist</h5>
+        </div>
+        <div class="card-body">
+            {% if respostas or itens %}
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 5%">#</th>
+                            <th style="width: 35%">Item</th>
+                            <th style="width: 15%">Resposta</th>
+                            <th style="width: 15%">Status</th>
+                            <th style="width: 30%">Observações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in itens %}
+                        {% set resposta = respostas.get(item.id) %}
+                        <tr class="{% if resposta and resposta.em_conformidade == False %}table-danger{% elif resposta and resposta.em_conformidade %}table-success{% endif %}">
+                            <td class="align-middle">{{ item.numero_item }}</td>
+                            <td class="align-middle">
+                                <small><strong>{{ item.descricao }}</strong></small>
+                                {% if item.unidade %}
+                                <br><small class="text-muted">{{ item.unidade }}</small>
+                                {% endif %}
+                                {% if item.valor_minimo and item.valor_maximo %}
+                                <br><small class="text-muted">Faixa: {{ item.valor_minimo|float }}–{{ item.valor_maximo|float }}</small>
+                                {% endif %}
+                            </td>
+                            <td class="align-middle">
+                                {% if resposta %}
+                                <strong>{{ resposta.resposta }}</strong>
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="align-middle">
+                                {% if resposta %}
+                                    {% if resposta.em_conformidade is None %}
+                                    <span class="badge bg-secondary">N/A</span>
+                                    {% elif resposta.em_conformidade %}
+                                    <span class="badge bg-success">✓ OK</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">✗ FORA</span>
+                                    {% endif %}
+                                {% else %}
+                                <span class="text-muted">Não respondido</span>
+                                {% endif %}
+                            </td>
+                            <td class="align-middle">
+                                {% if resposta and resposta.observacoes %}
+                                <small>{{ resposta.observacoes }}</small>
+                                {% elif resposta and resposta.em_conformidade == False and resposta.motivo_inconformidade %}
+                                <small class="text-danger">{{ resposta.motivo_inconformidade }}</small>
+                                {% else %}
+                                <small class="text-muted">—</small>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Resumo -->
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    {% set total_respondido = respostas|length %}
+                    {% set total_conforme = respostas|selectattr('em_conformidade', 'equalto', True)|list|length %}
+                    {% set total_nao_conforme = respostas|selectattr('em_conformidade', 'equalto', False)|list|length %}
+                    
+                    <div class="alert alert-secondary">
+                        <strong>Resumo:</strong><br>
+                        Total de itens: {{ itens|length }}<br>
+                        Respondidos: {{ total_respondido }}<br>
+                        Conformes: {{ total_conforme }} <span class="badge bg-success">✓</span><br>
+                        Não conformes: {{ total_nao_conforme }} <span class="badge bg-danger">✗</span>
+                    </div>
+                </div>
+            </div>
+
+            {% else %}
+            <div class="alert alert-warning">
+                <i class="fa fa-exclamation-triangle"></i> Nenhuma resposta registrada ainda.
+                {% if has_page_access('preventiva_execucoes_registrar') and execucao.status != 'Concluída' %}
+                <a href="{{ url_for('preventiva.registrar_execucao', execucao_id=execucao.id) }}">Registre as respostas agora</a>.
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Ações -->
+    {% if has_page_access('preventiva_execucoes_editar') and execucao.status != 'Cancelada' %}
+    <div class="mt-4">
+        <form method="POST" action="{{ url_for('preventiva.cancelar_execucao', execucao_id=execucao.id) }}" class="d-inline">
+            <button type="submit" class="btn btn-danger" onclick="return confirm('Cancelar esta execução?')">
+                <i class="fa fa-ban"></i> Cancelar Execução
+            </button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-10">
+            <h1>Registrar Execução: OS{{ execucao.numero_os }}</h1>
+            <small class="text-muted">
+                Modelo: {{ modelo.codigo }} — {{ modelo.titulo }}
+            </small>
+        </div>
+        <div class="col-md-2 text-end">
+            <a href="{{ url_for('preventiva.ver_execucao', execucao_id=execucao.id) }}" class="btn btn-secondary btn-sm">
+                <i class="fa fa-arrow-left"></i> Cancelar
+            </a>
+        </div>
+    </div>
+
+    <!-- Resumo Rápido -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="alert alert-light border-2 border-info">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-wrench fa-2x text-info me-2"></i>
+                            <div>
+                                <small class="text-muted">Tipo</small>
+                                <div><strong>{{ modelo.tipo_manutencao.nome if modelo.tipo_manutencao else '—' }}</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-clock-o fa-2x text-warning me-2"></i>
+                            <div>
+                                <small class="text-muted">Duração Estimada</small>
+                                <div><strong>{% if modelo.duracao_estimada_minutos %}{{ modelo.duracao_estimada_minutos }} min{% else %}—{% endif %}</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-tasks fa-2x text-success me-2"></i>
+                            <div>
+                                <small class="text-muted">Itens a Verificar</small>
+                                <div><strong>{{ itens|length }} itens</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-calendar fa-2x text-primary me-2"></i>
+                            <div>
+                                <small class="text-muted">Planejamento</small>
+                                <div><strong>{{ execucao.data_planejamento.strftime('%d/%m/%Y') }}</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="POST" class="needs-validation">
+        <!-- Informações da Preventiva (Pré-preenchidas) -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fa fa-cog"></i> Dados da Preventiva</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="modelo_codigo" class="form-label">Modelo de Preventiva</label>
+                        <input type="text" class="form-control" id="modelo_codigo" disabled
+                               value="{{ modelo.codigo }} - {{ modelo.titulo }}">
+                        <small class="text-muted">Código: {{ modelo.codigo }}</small>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="duracao_estimada" class="form-label">Duração Estimada</label>
+                        <input type="text" class="form-control" id="duracao_estimada" disabled
+                               value="{% if modelo.duracao_estimada_minutos %}{{ modelo.duracao_estimada_minutos }} min{% else %}—{% endif %}">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="tipo_manutencao" class="form-label">Tipo de Manutenção</label>
+                        <input type="text" class="form-control" id="tipo_manutencao" disabled
+                               value="{{ modelo.tipo_manutencao.nome if modelo.tipo_manutencao else '—' }}">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informações da Execução -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fa fa-info-circle"></i> Informações da Execução</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label for="data_execucao" class="form-label">Data de Execução *</label>
+                        <input type="text" class="form-control" id="data_execucao" name="data_execucao" 
+                               placeholder="DD/MM/YYYY"
+                               maxlength="10"
+                               inputmode="numeric"
+                               required
+                               value="{{ execucao.data_execucao.strftime('%d/%m/%Y') if execucao.data_execucao else '' }}">
+                        <small class="text-muted">Digite a data em formato DD/MM/YYYY</small>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="hora_inicio" class="form-label">Hora Início *</label>
+                        <input type="time" class="form-control" id="hora_inicio" name="hora_inicio" 
+                               required
+                               value="{{ execucao.hora_inicio.isoformat() if execucao.hora_inicio else '' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="hora_fim" class="form-label">Hora Fim *</label>
+                        <input type="time" class="form-control" id="hora_fim" name="hora_fim" 
+                               required
+                               value="{{ execucao.hora_fim.isoformat() if execucao.hora_fim else '' }}">
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="tecnico" class="form-label">Técnico Responsável *</label>
+                        <input type="text" class="form-control" id="tecnico" name="tecnico" 
+                               value="{{ execucao.tecnico or modelo.responsavel_padrao or '' }}" required
+                               placeholder="Nome do técnico">
+                        {% if modelo.responsavel_padrao %}
+                        <small class="text-muted">Sugerido: {{ modelo.responsavel_padrao }}</small>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="supervisor" class="form-label">Supervisor/Gerente</label>
+                        <input type="text" class="form-control" id="supervisor" name="supervisor" 
+                               value="{{ execucao.supervisor or '' }}"
+                               placeholder="Nome do supervisor">
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label class="form-label"><i class="fa fa-info-circle"></i> <strong>Equipamentos/Máquinas Inclusos Neste Modelo:</strong></label>
+                        <div class="alert alert-secondary mb-3">
+                            {% if modelo.descricao %}
+                                {{ modelo.descricao }}
+                            {% else %}
+                                <em class="text-muted">Este modelo não possui descrição específica de equipamentos. Verifique o documento original da preventiva.</em>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label for="observacoes_gerais" class="form-label">Observações Gerais</label>
+                        <textarea class="form-control" id="observacoes_gerais" name="observacoes_gerais" rows="3">{{ execucao.observacoes_gerais or '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checklist de Itens -->
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fa fa-tasks"></i> Checklist ({{ itens|length }} itens)</h5>
+            </div>
+            <div class="card-body">
+                {% if itens %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 5%">#</th>
+                                <th style="width: 35%">Item</th>
+                                <th style="width: 20%">Tipo</th>
+                                <th style="width: 20%">Resposta *</th>
+                                <th style="width: 20%">Observações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in itens %}
+                            <tr>
+                                <td class="align-middle">{{ item.numero_item }}</td>
+                                <td class="align-middle">
+                                    <small><strong>{{ item.descricao }}</strong></small>
+                                    {% if item.observacoes %}
+                                    <br><small class="text-muted">{{ item.observacoes }}</small>
+                                    {% endif %}
+                                </td>
+                                <td class="align-middle">
+                                    <small>
+                                        {% if item.tipo_resposta == 'SIM_NAO' %}Sim/Não
+                                        {% elif item.tipo_resposta == 'VALOR_NUMERICO' %}Valor
+                                        {% elif item.tipo_resposta == 'TEMPERATURA' %}Temperatura
+                                        {% else %}{{ item.tipo_resposta }}
+                                        {% endif %}
+                                        {% if item.unidade %}<br>({{ item.unidade }}){% endif %}
+                                        {% if item.valor_minimo and item.valor_maximo %}
+                                        <br><small class="text-muted">{{ item.valor_minimo|float }}–{{ item.valor_maximo|float }}</small>
+                                        {% endif %}
+                                    </small>
+                                </td>
+                                <td>
+                                    {% if item.tipo_resposta == 'SIM_NAO' %}
+                                    <select class="form-select form-select-sm" name="resposta_item_{{ item.id }}" required>
+                                        <option value="">Selecione...</option>
+                                        <option value="Sim" 
+                                            {% if respostas.get(item.id) and respostas.get(item.id).resposta|upper in ['SIM', 'S', 'Y', 'OK'] %}selected{% endif %}>
+                                            Sim / Conforme
+                                        </option>
+                                        <option value="Não" 
+                                            {% if respostas.get(item.id) and respostas.get(item.id).resposta|upper in ['NÃO', 'NAO', 'N', 'FORA'] %}selected{% endif %}>
+                                            Não / Fora
+                                        </option>
+                                        <option value="X" 
+                                            {% if respostas.get(item.id) and respostas.get(item.id).resposta|upper == 'X' %}selected{% endif %}>
+                                            N/A (Não se aplica)
+                                        </option>
+                                    </select>
+                                    {% elif item.tipo_resposta in ['VALOR_NUMERICO', 'TEMPERATURA'] %}
+                                    <input type="number" step="0.01" class="form-control form-control-sm" 
+                                           name="resposta_item_{{ item.id }}"
+                                           value="{{ respostas.get(item.id).resposta if respostas.get(item.id) else '' }}"
+                                           placeholder="Ex: 72"
+                                           required>
+                                    {% else %}
+                                    <input type="text" class="form-control form-control-sm" 
+                                           name="resposta_item_{{ item.id }}"
+                                           value="{{ respostas.get(item.id).resposta if respostas.get(item.id) else '' }}"
+                                           required>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control form-control-sm" 
+                                           name="obs_item_{{ item.id }}"
+                                           value="{{ respostas.get(item.id).observacoes if respostas.get(item.id) else '' }}"
+                                           placeholder="Observação (opcional)">
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert alert-info mt-3">
+                    <i class="fa fa-info-circle"></i>
+                    <strong>Dicas:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>Preencha todas as respostas obrigatórias (*)</li>
+                        <li>Para itens não aplicáveis, selecione "N/A"</li>
+                        <li>Valores numéricos serão validados contra a faixa permitida</li>
+                        <li>Adicione observações quando houver desvios ou problemas</li>
+                    </ul>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fa fa-save"></i> Salvar Execução
+                        </button>
+                        <a href="{{ url_for('preventiva.listar_execucoes') }}" class="btn btn-secondary btn-lg">
+                            <i class="fa fa-times"></i> Cancelar
+                        </a>
+                    </div>
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    <i class="fa fa-exclamation-triangle"></i> Este modelo não possui itens no checklist.
+                    <a href="{{ url_for('preventiva.editar_modelo', modelo_id=modelo.id) }}">Configure os itens primeiro</a>.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+// Máscara de data DD/MM/YYYY com auto-formatação
+document.addEventListener('DOMContentLoaded', function() {
+    const dataInputs = document.querySelectorAll('input[type="text"][id*="data"]');
+    
+    dataInputs.forEach(dataInput => {
+        if (!dataInput.id.includes('data')) return;
+        
+        // Auto-formatar enquanto digita
+        dataInput.addEventListener('input', function(e) {
+            let valor = this.value.replace(/\D/g, '');
+            
+            if (valor.length <= 2) {
+                this.value = valor;
+            } else if (valor.length <= 4) {
+                this.value = valor.slice(0, 2) + '/' + valor.slice(2);
+            } else {
+                this.value = valor.slice(0, 2) + '/' + valor.slice(2, 4) + '/' + valor.slice(4, 8);
+            }
+        });
+        
+        // Validar ao sair do campo
+        dataInput.addEventListener('blur', function() {
+            const valor = this.value.trim();
+            
+            if (!valor) return;
+            
+            // Validar formato DD/MM/YYYY
+            const regex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+            const match = valor.match(regex);
+            
+            if (!match) {
+                alert('Data inválida! Use o formato DD/MM/YYYY');
+                this.value = '';
+                this.focus();
+                return;
+            }
+            
+            const dia = parseInt(match[1], 10);
+            const mes = parseInt(match[2], 10);
+            const ano = parseInt(match[3], 10);
+            
+            // Validar intervalo
+            if (mes < 1 || mes > 12) {
+                alert('Mês inválido! Use de 01 a 12');
+                this.value = '';
+                this.focus();
+                return;
+            }
+            
+            if (dia < 1 || dia > 31) {
+                alert('Dia inválido! Use de 01 a 31');
+                this.value = '';
+                this.focus();
+                return;
+            }
+            
+            // Validar se é uma data real
+            const dataObj = new Date(ano, mes - 1, dia);
+            if (dataObj.getDate() !== dia || dataObj.getMonth() !== mes - 1) {
+                alert('Data inválida!');
+                this.value = '';
+                this.focus();
+            }
+        });
+    });
+    
+    // Converter para ISO antes de enviar
+    const forms = document.querySelectorAll('form');
+    forms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            const dataInputs = this.querySelectorAll('input[type="text"][id*="data"]');
+            dataInputs.forEach(dataInput => {
+                const valor = dataInput.value.trim();
+                const regex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+                const match = valor.match(regex);
+                
+                if (match) {
+                    const dia = match[1];
+                    const mes = match[2];
+                    const ano = match[3];
+                    const isoDate = `${ano}-${mes}-${dia}`;
+                    
+                    // Criar um campo hidden com a data em ISO
+                    const fieldName = dataInput.id + '_iso';
+                    let hiddenInput = this.querySelector(`input[name="${fieldName}"]`);
+                    if (!hiddenInput) {
+                        hiddenInput = document.createElement('input');
+                        hiddenInput.type = 'hidden';
+                        hiddenInput.name = fieldName;
+                        this.appendChild(hiddenInput);
+                    }
+                    hiddenInput.value = isoDate;
+                }
+            });
+        });
+    });
+});
+
+// Auto-calcular duração ao mudar horas
+document.getElementById('hora_fim').addEventListener('change', function() {
+    const inicio = document.getElementById('hora_inicio').value;
+    const fim = this.value;
+    if (inicio && fim) {
+        const [hi, mi] = inicio.split(':').map(Number);
+        const [hf, mf] = fim.split(':').map(Number);
+        let minutos = (hf * 60 + mf) - (hi * 60 + mi);
+        if (minutos < 0) minutos += 24 * 60;
+        console.log(`Duração: ${Math.floor(minutos / 60)}h ${minutos % 60}min`);
+    }
+});
+</script>
+{% endblock %}

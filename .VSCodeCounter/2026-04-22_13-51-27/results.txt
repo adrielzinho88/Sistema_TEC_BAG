@@ -1,0 +1,121 @@
+Date : 2026-04-22 13:51:27
+Directory : c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app
+Total : 86 files,  41390 codes, 2541 comments, 6983 blanks, all 50914 lines
+
+Languages
++------------+------------+------------+------------+------------+------------+
+| language   | files      | code       | comment    | blank      | total      |
++------------+------------+------------+------------+------------+------------+
+| JavaScript |         24 |     15,205 |      1,032 |      2,501 |     18,738 |
+| Python     |         28 |      9,655 |      1,159 |      2,048 |     12,862 |
+| HTML       |         31 |      8,780 |        141 |      1,044 |      9,965 |
+| PostCSS    |          3 |      7,750 |        209 |      1,390 |      9,349 |
++------------+------------+------------+------------+------------+------------+
+
+Directories
++------------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| path                                                                                                                         | files      | code       | comment    | blank      | total      |
++------------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| .                                                                                                                            |         86 |     41,390 |      2,541 |      6,983 |     50,914 |
+| . (Files)                                                                                                                    |          2 |        588 |         37 |        103 |        728 |
+| models                                                                                                                       |          8 |      1,237 |        162 |        272 |      1,671 |
+| routes                                                                                                                       |         15 |      7,765 |        933 |      1,650 |     10,348 |
+| static                                                                                                                       |         27 |     22,955 |      1,241 |      3,891 |     28,087 |
+| static\css                                                                                                                   |          3 |      7,750 |        209 |      1,390 |      9,349 |
+| static\js                                                                                                                    |         24 |     15,205 |      1,032 |      2,501 |     18,738 |
+| templates                                                                                                                    |         31 |      8,780 |        141 |      1,044 |      9,965 |
+| utils                                                                                                                        |          3 |         65 |         27 |         23 |        115 |
++------------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+
+Files
++------------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| filename                                                                                                                     | language   | code       | comment    | blank      | total      |
++------------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\__init__.py                                    | Python     |        552 |         37 |        101 |        690 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\access_control.py                              | Python     |         36 |          0 |          2 |         38 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\models\Tecelagem.py                            | Python     |        714 |        108 |        161 |        983 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\models\__init__.py                             | Python     |          0 |          1 |          0 |          1 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\models\acabamento.py                           | Python     |        119 |         13 |         26 |        158 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\models\ata.py                                  | Python     |         69 |          4 |         10 |         83 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\models\celula_corte.py                         | Python     |        109 |         17 |         27 |        153 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\models\extrusao.py                             | Python     |        101 |          5 |         19 |        125 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\models\funcionario.py                          | Python     |         54 |          3 |         12 |         69 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\models\user.py                                 | Python     |         71 |         11 |         17 |         99 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\routes\__init__.py                             | Python     |          0 |          1 |          0 |          1 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\routes\acabamento.py                           | Python     |        323 |         18 |         60 |        401 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\routes\atas.py                                 | Python     |        136 |         14 |         40 |        190 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\routes\atas_supra.py                           | Python     |        157 |         14 |         40 |        211 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\routes\celula_corte.py                         | Python     |        296 |         30 |         65 |        391 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\routes\extrusao.py                             | Python     |        326 |         46 |         87 |        459 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\routes\funcionarios.py                         | Python     |        145 |          2 |         39 |        186 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\routes\metas.py                                | Python     |      1,569 |        221 |        320 |      2,110 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\routes\nao_conforme.py                         | Python     |        298 |         21 |         78 |        397 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\routes\producao.py                             | Python     |      3,534 |        474 |        722 |      4,730 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\routes\produtos.py                             | Python     |        151 |         11 |         32 |        194 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\routes\refugos.py                              | Python     |        149 |         20 |         33 |        202 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\routes\refugos_rafibag.py                      | Python     |        240 |         23 |         50 |        313 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\routes\tipos_tecidos.py                        | Python     |        288 |         27 |         57 |        372 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\routes\user.py                                 | Python     |        153 |         11 |         27 |        191 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\css\login.css                           | PostCSS    |        120 |          2 |         18 |        140 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\css\nao_conforme.css                    | PostCSS    |        674 |         13 |        125 |        812 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\css\styles.css                          | PostCSS    |      6,956 |        194 |      1,247 |      8,397 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\app-base.js                          | JavaScript |        878 |        135 |        181 |      1,194 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\celula-corte-grade.js                | JavaScript |        389 |         52 |         97 |        538 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\controle-consumo-extrusao.js         | JavaScript |        402 |         38 |         79 |        519 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\conversor-extrusao.js                | JavaScript |        158 |         21 |         34 |        213 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\funcionarios.js                      | JavaScript |        202 |         10 |         38 |        250 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\funcionarios_acabamento.js           | JavaScript |        218 |         19 |         38 |        275 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\historico.js                         | JavaScript |        499 |          8 |         58 |        565 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\lancamentos_acabamento.js            | JavaScript |        366 |         36 |         69 |        471 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\leituras.js                          | JavaScript |      1,687 |         73 |        327 |      2,087 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\manutencao.js                        | JavaScript |      1,652 |        109 |        243 |      2,004 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\maquinas.js                          | JavaScript |        396 |         23 |         71 |        490 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\maquinas_acabamento.js               | JavaScript |        186 |         14 |         31 |        231 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\metas.js                             | JavaScript |        408 |          9 |         62 |        479 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\mtbf_mttr.js                         | JavaScript |        790 |         35 |         91 |        916 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\nao_conforme.js                      | JavaScript |        829 |         46 |        144 |      1,019 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\paradas.js                           | JavaScript |        771 |         93 |        156 |      1,020 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\produtos.js                          | JavaScript |        100 |          1 |         17 |        118 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\refugos.js                           | JavaScript |        207 |          9 |         40 |        256 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\refugos_rafibag.js                   | JavaScript |        318 |         30 |         69 |        417 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\relatorio-premiacoes.js              | JavaScript |        588 |         24 |         82 |        694 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\relatorios-modal.js                  | JavaScript |        323 |          5 |         27 |        355 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\relatorios.js                        | JavaScript |      3,337 |        208 |        468 |      4,013 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\tipos_tecidos.js                     | JavaScript |        264 |         28 |         41 |        333 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\static\js\users.js                             | JavaScript |        237 |          6 |         38 |        281 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\ata.html                             | HTML       |        660 |          1 |        103 |        764 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\ata_supra.html                       | HTML       |        706 |          1 |        108 |        815 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\base.html                            | HTML       |        462 |         16 |         66 |        544 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\celula_corte_grade.html              | HTML       |        558 |          3 |         75 |        636 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\controle_consumo_extrusao.html       | HTML       |        140 |          3 |          7 |        150 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\conversor_extrusao.html              | HTML       |         94 |          3 |         10 |        107 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\funcionarios.html                    | HTML       |        104 |          1 |          7 |        112 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\funcionarios_acabamento.html         | HTML       |        413 |          7 |         50 |        470 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\funcionarios_rafibag.html            | HTML       |         97 |          1 |          8 |        106 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\historico.html                       | HTML       |        370 |         10 |         44 |        424 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\historico_acabamento.html            | HTML       |         24 |          0 |          4 |         28 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\lancamentos_acabamento.html          | HTML       |        220 |          0 |         27 |        247 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\leituras.html                        | HTML       |        877 |          2 |        126 |      1,005 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\login.html                           | HTML       |         59 |          0 |          9 |         68 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\manutencao.html                      | HTML       |        466 |         24 |         57 |        547 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\maquinas.html                        | HTML       |        183 |          4 |         15 |        202 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\maquinas_acabamento.html             | HTML       |        356 |          1 |         36 |        393 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\maquinas_rafibag.html                | HTML       |        152 |          3 |         14 |        169 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\metas.html                           | HTML       |        245 |          5 |         16 |        266 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\mtbf_mttr.html                       | HTML       |        494 |          6 |         68 |        568 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\nao_conforme.html                    | HTML       |        179 |          4 |         22 |        205 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\paradas.html                         | HTML       |        284 |          6 |         30 |        320 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\produtos.html                        | HTML       |         93 |          1 |          9 |        103 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\refugos.html                         | HTML       |        192 |          4 |         13 |        209 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\refugos_rafibag.html                 | HTML       |        336 |          6 |         38 |        380 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\relatorio_premiacoes.html            | HTML       |        168 |          7 |         11 |        186 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\relatorio_premiacoes_acabamento.html | HTML       |         24 |          0 |          4 |         28 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\relatorios.html                      | HTML       |        473 |         16 |         34 |        523 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\relatorios_acabamento.html           | HTML       |         24 |          0 |          4 |         28 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\tipos_tecidos.html                   | HTML       |        221 |          5 |         18 |        244 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\templates\users.html                           | HTML       |        106 |          1 |         11 |        118 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\utils\__init__.py                              | Python     |          0 |          1 |          1 |          2 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\utils\query_monitor.py                         | Python     |         59 |         22 |         16 |         97 |
+| c:\Users\processos\Desktop\LiberacaodeProdutoNaoConforme\Sistema_TEC._BAG\app\utils\timezone.py                              | Python     |          6 |          4 |          6 |         16 |
+| Total                                                                                                                        |            |     41,390 |      2,541 |      6,983 |     50,914 |
++------------------------------------------------------------------------------------------------------------------------------+------------+------------+------------+------------+------------+

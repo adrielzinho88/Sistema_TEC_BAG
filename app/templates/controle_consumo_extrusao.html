@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="page-header">
+        <h1><i class="fas fa-boxes"></i> Controle de Consumo — Extrusão</h1>
+        <p class="text-muted">Lançamento de consumo de materiais por turno</p>
+    </div>
+
+    <!-- Cards de resumo por turno -->
+    <div class="form-row mb-3" id="cards-turnos" style="display:none;">
+        <div class="form-group" style="flex:1; max-width:350px;">
+            <div class="card" style="border-left:4px solid #3498db;">
+                <div class="card-body" style="padding:16px 20px;">
+                    <div>
+                        <div style="font-size:12px;color:#888;text-transform:uppercase;letter-spacing:.5px;">TURNO A</div>
+                        <div id="card-consumo-a" style="font-size:24px;font-weight:700;color:#2c3e50;">— kg</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="form-group" style="flex:1; max-width:350px;">
+            <div class="card" style="border-left:4px solid #e67e22;">
+                <div class="card-body" style="padding:16px 20px;">
+                    <div>
+                        <div style="font-size:12px;color:#888;text-transform:uppercase;letter-spacing:.5px;">TURNO B</div>
+                        <div id="card-consumo-b" style="font-size:24px;font-weight:700;color:#2c3e50;">— kg</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="form-group" style="flex:1; max-width:350px;">
+            <div class="card" style="border-left:4px solid #8e44ad;">
+                <div class="card-body" style="padding:16px 20px;">
+                    <div>
+                        <div style="font-size:12px;color:#888;text-transform:uppercase;letter-spacing:.5px;">TURNO C</div>
+                        <div id="card-consumo-c" style="font-size:24px;font-weight:700;color:#2c3e50;">— kg</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-3">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-filter"></i>
+                Selecionar Turno
+            </h3>
+        </div>
+        <div class="card-body">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="filtro-data-ext">Data *</label>
+                    <input type="date" id="filtro-data-ext" class="form-control" required onchange="carregarControle()" />
+                </div>
+                <div class="form-group">
+                    <label for="filtro-turno-ext">Turno *</label>
+                    <select id="filtro-turno-ext" class="form-control" required onchange="carregarControle()">
+                        <option value="">Selecione um turno</option>
+                        <option value="TURNO A">TURNO A</option>
+                        <option value="TURNO B">TURNO B</option>
+                        <option value="TURNO C">TURNO C</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="filtro-responsavel-ext">Responsável</label>
+                    <input type="text" id="filtro-responsavel-ext" class="form-control" placeholder="Nome do responsável" value="{{ current_user.nome_completo or current_user.username }}" readonly />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabela de Materiais -->
+    <div id="container-materiais" class="card" style="display: none;">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-list"></i>
+                Consumo de Materiais
+            </h3>
+            <button id="btn-adicionar-material" class="btn btn-primary" onclick="adicionarMaterial()">
+                <i class="fas fa-plus"></i>
+                Adicionar Material
+            </button>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover" id="tabela-materiais">
+                    <thead class="bg-light">
+                        <tr>
+                            <th rowspan="2" style="vertical-align: middle;">Material</th>
+                            <th colspan="6" style="text-align: center;">Controle de Consumo</th>
+                            <th rowspan="2" style="vertical-align: middle; text-align: center;">SALDO</th>
+                            <th rowspan="2" style="vertical-align: middle; text-align: center;">Ações</th>
+                        </tr>
+                        <tr>
+                            <th style="text-align: center;">TURNO ANTERIOR</th>
+                            <th style="text-align: center;">ENTRADA NO TURNO</th>
+                            <th style="text-align: center;">TOTAL</th>
+                            <th style="text-align: center;">CONSUMO</th>
+                            <th style="text-align: center;">CÁLCULO (KG)</th>
+                            <th id="th-limpeza" style="text-align: center; display: none;">LIMPEZA</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-materiais">
+                        <tr>
+                            <td colspan="9" class="text-center text-muted">
+                                Selecione data e turno para iniciar o lançamento
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+            <div style="display:flex; align-items:center; gap:10px; font-size:15px;">
+                <span style="color:#555; font-weight:600; text-transform:uppercase; letter-spacing:.5px;">
+                    <i class="fas fa-weight"></i> Total KG do Turno:
+                </span>
+                <span id="total-kg-turno" style="font-size:22px; font-weight:700; color:#1a365d;">0,00 kg</span>
+            </div>
+            <button id="btn-salvar-tudo" class="btn btn-success" onclick="salvarTudo()">
+                <i class="fas fa-save"></i>
+                Salvar Todos os Registros
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Histórico de Lançamentos -->
+<div class="card mt-3">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-history"></i>
+            Histórico de Lançamentos
+        </h3>
+        <button class="btn btn-sm btn-secondary" onclick="carregarHistorico()">
+            <i class="fas fa-sync-alt"></i> Atualizar
+        </button>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered table-hover mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th style="text-align:center;">Data</th>
+                        <th style="text-align:center;">Hora</th>
+                        <th style="text-align:center;">Turno</th>
+                        <th style="text-align:center;">Responsável</th>
+                        <th style="text-align:center;">Material</th>
+                        <th style="text-align:center;">Saldo Anterior</th>
+                        <th style="text-align:center;">Consumo</th>
+                        <th style="text-align:center;">Cálculo (KG)</th>
+                        <th style="text-align:center;">Saldo Final</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-historico">
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">Carregando histórico...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Adicionar Material -->
+<div id="modal-material" class="modal">
+    <div class="modal-content modal-md">
+        <div class="modal-header">
+            <h3>
+                <i class="fas fa-plus"></i>
+                Adicionar Material
+            </h3>
+            <button class="close-btn" onclick="fecharModalMaterial()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="form-material">
+                <div class="form-group">
+                    <label for="modal-material-select">Material *</label>
+                    <select id="modal-material-select" class="form-control" required>
+                        <option value="">Selecione um material</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="modal-entrada-turno">Entrada no Turno</label>
+                        <input type="number" id="modal-entrada-turno" class="form-control"
+                               step="1" value="0" min="0"
+                               onfocus="if(this.value=='0') this.value='';"
+                               onblur="if(this.value=='') this.value='0';" />
+                    </div>
+                    <div class="form-group">
+                        <label for="modal-consumo">Consumo</label>
+                        <input type="number" id="modal-consumo" class="form-control"
+                               step="1" value="0" min="0"
+                               onfocus="if(this.value=='0') this.value='';"
+                               onblur="if(this.value=='') this.value='0';" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="modal-observacoes">Observações</label>
+                    <textarea id="modal-observacoes" class="form-control" rows="2"></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" onclick="fecharModalMaterial()">
+                <i class="fas fa-times"></i> Cancelar
+            </button>
+            <button type="button" class="btn btn-primary" onclick="confirmarAdicionarMaterial()">
+                <i class="fas fa-check"></i> Adicionar
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/controle-consumo-extrusao.js') }}"></script>
+{% endblock %}

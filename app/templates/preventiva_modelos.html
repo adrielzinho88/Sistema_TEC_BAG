@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>Modelos de Manutenção Preventiva</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            {% if has_page_access('preventiva_modelos_criar') %}
+            <a href="{{ url_for('preventiva.criar_modelo') }}" class="btn btn-primary">
+                <i class="fa fa-plus"></i> Novo Modelo
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label for="filtro_tipo" class="form-label">Tipo de Manutenção</label>
+                    <select name="tipo" id="filtro_tipo" class="form-select">
+                        <option value="">Todos</option>
+                        {% for tipo in tipos %}
+                        <option value="{{ tipo.id }}" {% if tipo.id == filtro_tipo %}selected{% endif %}>
+                            {{ tipo.nome }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="filtro_setor" class="form-label">Setor</label>
+                    <input type="text" name="setor" id="filtro_setor" class="form-control" value="{{ filtro_setor }}">
+                </div>
+                <div class="col-md-4">
+                    <label for="pagina" class="form-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-secondary w-100">
+                        <i class="fa fa-search"></i> Filtrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Listagem de Modelos -->
+    {% if modelos.items %}
+    <div class="table-responsive">
+        <table class="table table-hover table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Código</th>
+                    <th>Título</th>
+                    <th>Tipo</th>
+                    <th>Setor</th>
+                    <th>Intervalo</th>
+                    <th>Duração Est.</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for modelo in modelos.items %}
+                <tr>
+                    <td><strong>{{ modelo.codigo }}</strong></td>
+                    <td>{{ modelo.titulo }}</td>
+                    <td>{{ modelo.tipo_manutencao.nome if modelo.tipo_manutencao else '-' }}</td>
+                    <td>{{ modelo.setor }}</td>
+                    <td>
+                        {% if modelo.intervalo_dias %}{{ modelo.intervalo_dias }} dias{% endif %}
+                        {% if modelo.intervalo_horas %} / {{ modelo.intervalo_horas }} h{% endif %}
+                        {% if not modelo.intervalo_dias and not modelo.intervalo_horas %}-{% endif %}
+                    </td>
+                    <td>
+                        {% if modelo.duracao_estimada_minutos %}
+                            {{ modelo.duracao_estimada_minutos }} min
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('preventiva.ver_modelo', modelo_id=modelo.id) }}" class="btn btn-sm btn-info">
+                            <i class="fa fa-eye"></i> Ver
+                        </a>
+                        {% if has_page_access('preventiva_modelos_editar') %}
+                        <a href="{{ url_for('preventiva.editar_modelo', modelo_id=modelo.id) }}" class="btn btn-sm btn-warning">
+                            <i class="fa fa-edit"></i> Editar
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginação -->
+    {% if modelos.pages > 1 %}
+    <nav class="mt-4" aria-label="Paginação">
+        <ul class="pagination justify-content-center">
+            {% if modelos.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('preventiva.listar_modelos', pagina=1, setor=filtro_setor, tipo=filtro_tipo) }}">Primeira</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('preventiva.listar_modelos', pagina=modelos.prev_num, setor=filtro_setor, tipo=filtro_tipo) }}">Anterior</a>
+            </li>
+            {% endif %}
+
+            {% for page_num in modelos.iter_pages() %}
+                {% if page_num %}
+                    {% if page_num == modelos.page %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_num }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('preventiva.listar_modelos', pagina=page_num, setor=filtro_setor, tipo=filtro_tipo) }}">{{ page_num }}</a>
+                    </li>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+
+            {% if modelos.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('preventiva.listar_modelos', pagina=modelos.next_num, setor=filtro_setor, tipo=filtro_tipo) }}">Próximo</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('preventiva.listar_modelos', pagina=modelos.pages, setor=filtro_setor, tipo=filtro_tipo) }}">Última</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="alert alert-info">
+        <i class="fa fa-info-circle"></i> Nenhum modelo encontrado. 
+        {% if has_page_access('preventiva_modelos_criar') %}
+        <a href="{{ url_for('preventiva.criar_modelo') }}">Crie um novo</a>.
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

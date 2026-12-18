@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row mb-4">
+        <div class="col-md-9">
+            <h1>{{ modelo.codigo }} — {{ modelo.titulo }}</h1>
+            <small class="text-muted">{{ modelo.tipo_manutencao.nome if modelo.tipo_manutencao else 'Sem tipo' }} | Setor: {{ modelo.setor }}</small>
+        </div>
+        <div class="col-md-3 text-end">
+            {% if has_page_access('preventiva_modelos_editar') %}
+            <a href="{{ url_for('preventiva.editar_modelo', modelo_id=modelo.id) }}" class="btn btn-warning">
+                <i class="fa fa-edit"></i> Editar
+            </a>
+            {% endif %}
+            <a href="{{ url_for('preventiva.listar_modelos') }}" class="btn btn-secondary">
+                <i class="fa fa-arrow-left"></i> Voltar
+            </a>
+        </div>
+    </div>
+
+    <!-- Informações Básicas -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            {% if modelo.descricao %}
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h5 class="mb-0">Descrição</h5>
+                </div>
+                <div class="card-body">
+                    {{ modelo.descricao }}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Informações</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-6">Código:</dt>
+                        <dd class="col-sm-6"><strong>{{ modelo.codigo }}</strong></dd>
+
+                        <dt class="col-sm-6">Tipo:</dt>
+                        <dd class="col-sm-6">{{ modelo.tipo_manutencao.nome if modelo.tipo_manutencao else '-' }}</dd>
+
+                        <dt class="col-sm-6">Setor:</dt>
+                        <dd class="col-sm-6">{{ modelo.setor }}</dd>
+
+                        {% if modelo.intervalo_dias %}
+                        <dt class="col-sm-6">Intervalo (dias):</dt>
+                        <dd class="col-sm-6">{{ modelo.intervalo_dias }}</dd>
+                        {% endif %}
+
+                        {% if modelo.intervalo_horas %}
+                        <dt class="col-sm-6">Intervalo (horas):</dt>
+                        <dd class="col-sm-6">{{ modelo.intervalo_horas }}</dd>
+                        {% endif %}
+
+                        {% if modelo.duracao_estimada_minutos %}
+                        <dt class="col-sm-6">Duração Est.:</dt>
+                        <dd class="col-sm-6">{{ modelo.duracao_estimada_minutos }} min</dd>
+                        {% endif %}
+
+                        {% if modelo.responsavel_padrao %}
+                        <dt class="col-sm-6">Responsável:</dt>
+                        <dd class="col-sm-6">{{ modelo.responsavel_padrao }}</dd>
+                        {% endif %}
+
+                        <dt class="col-sm-6">Versão:</dt>
+                        <dd class="col-sm-6">{{ modelo.versao }}</dd>
+
+                        <dt class="col-sm-6">Status:</dt>
+                        <dd class="col-sm-6">
+                            {% if modelo.ativo %}
+                            <span class="badge bg-success">Ativo</span>
+                            {% else %}
+                            <span class="badge bg-danger">Inativo</span>
+                            {% endif %}
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Itens da Preventiva -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fa fa-tasks"></i> Checklist da Preventiva ({{ itens|length }} itens)
+                </h5>
+                {% if has_page_access('preventiva_modelos_editar') %}
+                <a href="{{ url_for('preventiva.editar_modelo', modelo_id=modelo.id) }}" class="btn btn-sm btn-light">
+                    <i class="fa fa-plus"></i> Adicionar Item
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-body">
+            {% if itens %}
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Descrição</th>
+                            <th>Tipo Resposta</th>
+                            <th>Unidade</th>
+                            <th>Faixa Min - Max</th>
+                            <th>Valor Nominal</th>
+                            <th>Observações</th>
+                            {% if has_page_access('preventiva_modelos_editar') %}
+                            <th>Ações</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in itens %}
+                        <tr>
+                            <td>{{ item.numero_item }}</td>
+                            <td>{{ item.descricao }}</td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    {% if item.tipo_resposta == 'SIM_NAO' %}Sim/Não
+                                    {% elif item.tipo_resposta == 'VALOR_NUMERICO' %}Valor
+                                    {% elif item.tipo_resposta == 'TEMPERATURA' %}Temperatura
+                                    {% elif item.tipo_resposta == 'LIVRE' %}Texto Livre
+                                    {% else %}{{ item.tipo_resposta }}
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td>{{ item.unidade if item.unidade else '-' }}</td>
+                            <td>
+                                {% if item.valor_minimo and item.valor_maximo %}
+                                {{ item.valor_minimo|float }} – {{ item.valor_maximo|float }}
+                                {% elif item.valor_minimo %}
+                                ≥ {{ item.valor_minimo|float }}
+                                {% elif item.valor_maximo %}
+                                ≤ {{ item.valor_maximo|float }}
+                                {% else %}
+                                —
+                                {% endif %}
+                            </td>
+                            <td>{{ item.valor_nominal|float if item.valor_nominal else '—' }}</td>
+                            <td>
+                                <small>{{ item.observacoes if item.observacoes else '-' }}</small>
+                            </td>
+                            {% if has_page_access('preventiva_modelos_editar') %}
+                            <td>
+                                <form method="POST" action="{{ url_for('preventiva.deletar_item', item_id=item.id) }}" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Remover este item?')">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-warning">
+                <i class="fa fa-exclamation-triangle"></i> Nenhum item no checklist ainda.
+                {% if has_page_access('preventiva_modelos_editar') %}
+                <a href="{{ url_for('preventiva.editar_modelo', modelo_id=modelo.id) }}">Adicione itens aqui</a>.
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Execuções Recentes -->
+    {% if modelo.execucoes_registro %}
+    <div class="card mt-4">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0">
+                <i class="fa fa-history"></i> Execuções Recentes (últimas 5)
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead class="table-light">
+                        <tr>
+                            <th>OS</th>
+                            <th>Data Planejamento</th>
+                            <th>Data Execução</th>
+                            <th>Técnico</th>
+                            <th>Status</th>
+                            <th>Conformidade</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for execucao in modelo.execucoes_registro[:5] %}
+                        <tr>
+                            <td><strong>{{ execucao.numero_os }}</strong></td>
+                            <td>{{ execucao.data_planejamento.strftime('%d/%m/%Y') if execucao.data_planejamento else '-' }}</td>
+                            <td>{{ execucao.data_execucao.strftime('%d/%m/%Y') if execucao.data_execucao else '-' }}</td>
+                            <td>{{ execucao.tecnico if execucao.tecnico else '-' }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if execucao.status == 'Concluída' %}bg-success
+                                    {% elif execucao.status == 'Em Execução' %}bg-info
+                                    {% elif execucao.status == 'Cancelada' %}bg-danger
+                                    {% else %}bg-warning
+                                    {% endif %}">
+                                    {{ execucao.status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if execucao.em_conformidade is None %}
+                                <span class="badge bg-secondary">—</span>
+                                {% elif execucao.em_conformidade %}
+                                <span class="badge bg-success">Conforme</span>
+                                {% else %}
+                                <span class="badge bg-danger">Não Conforme</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('preventiva.ver_execucao', execucao_id=execucao.id) }}" class="btn btn-sm btn-info">
+                                    <i class="fa fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if modelo.execucoes_registro|length > 5 %}
+            <p class="text-muted small mt-2">
+                Mostrando as 5 mais recentes de {{ modelo.execucoes_registro|length }} no total.
+                <a href="{{ url_for('preventiva.listar_execucoes', modelo_id=modelo.id) }}">Ver todas</a>
+            </p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

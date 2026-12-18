@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - Sistema TEC.BAG{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ata_seguranca.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">
+    <a href="#">
+        <i class="fas fa-hard-hat"></i>
+        Segurança do Trabalho
+    </a>
+</li>
+<li class="breadcrumb-item active">
+    <i class="fas fa-shield-alt"></i>
+    <span>Ata de Segurança</span>
+</li>
+{% endblock %}
+
+{% block content %}
+<div class="ata-container">
+    <div class="ata-header">
+        <div>
+            <h2><i class="fas fa-shield-alt"></i> Ata de Segurança do Trabalho</h2>
+            <small>Registro de Segurança do Trabalho</small>
+        </div>
+        <button class="btn-nova-ata" onclick="abrirModalNovaAta()">
+            <i class="fas fa-plus"></i> Nova Ata
+        </button>
+    </div>
+
+    <div class="ata-filtros">
+        <div class="filtros-grid">
+            <div class="filtro-group">
+                <label for="filtro-periodo-ata">Período</label>
+                <select id="filtro-periodo-ata" onchange="carregarAtas()">
+                    <option value="mes">Este Mês</option>
+                    <option value="trimestre">Este Trimestre</option>
+                    <option value="semestre">Este Semestre</option>
+                    <option value="ano">Este Ano</option>
+                    <option value="todos">Todos</option>
+                </select>
+            </div>
+            <div class="filtro-group">
+                <label for="filtro-turno-ata">Turno</label>
+                <select id="filtro-turno-ata" onchange="carregarAtas()">
+                    <option value="">Todos</option>
+                    <option value="A">Turno A</option>
+                    <option value="B">Turno B</option>
+                    <option value="C">Turno C</option>
+                </select>
+            </div>
+            <div class="filtro-group">
+                <label for="filtro-busca-ata">Busca</label>
+                <input type="text" id="filtro-busca-ata" placeholder="Buscar por palavras-chave..." onkeyup="carregarAtas()">
+            </div>
+        </div>
+    </div>
+
+    <div class="atas-lista">
+        <div id="lista-atas-content">
+            <div class="empty-state">
+                <i class="fas fa-shield-alt"></i>
+                <p>Nenhuma ata encontrada</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nova/Editar Ata -->
+<div id="modal-ata" class="modal">
+    <div class="modal-content">
+        <div class="modal-header-ata">
+            <h3><i class="fas fa-shield-alt"></i> <span id="modal-titulo">Nova Ata</span></h3>
+            <button class="btn-close-modal" onclick="fecharModal()">&times;</button>
+        </div>
+        <form id="form-ata" onsubmit="salvarAta(event)">
+            <input type="hidden" id="ata-id">
+
+            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="ata-data">Data *</label>
+                    <input type="date" id="ata-data" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="ata-turno">Turno *</label>
+                    <select id="ata-turno" required>
+                        <option value="">Selecione...</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="ata-responsavel">Responsável *</label>
+                    <input type="text" id="ata-responsavel" required placeholder="Nome do responsável">
+                </div>
+            </div>
+
+            <div class="secao-producao">
+                <h4><i class="fas fa-jelly fa-regular fa-scissors"></i>Extrusão</h4>
+                <textarea id="ata-extrusao" rows="8" placeholder="Observações da Extrusão..." style="width: 100%; height: 200px; border: 1px solid #ddd; border-radius: 6px; padding: 10px; font-size: 14px;"></textarea>
+                <div class="assinatura-box">
+                    <div class="assinatura-header">
+                        <span><i class="fas fa-pen-nib"></i> Assinatura</span>
+                        <button type="button" class="btn-limpar-canvas" onclick="limparCanvas('canvas-extrusao')"><i class="fas fa-eraser"></i> Limpar</button>
+                    </div>
+                    <canvas id="canvas-extrusao" data-assinatura height="250" style="width:100%;display:block;cursor:crosshair;background:#fff;"></canvas>
+                </div>
+            </div>
+
+            <div class="secao-producao">
+                <h4><i class="fa-solid fa-layer-group"></i> Tecelagem Leve</h4>
+                <textarea id="ata-tecelagem-leve" rows="8" placeholder="Observações da Tecelagem Leve..." style="width: 100%; height: 200px; border: 1px solid #ddd; border-radius: 6px; padding: 10px; font-size: 14px;"></textarea>
+                <div class="assinatura-box">
+                    <div class="assinatura-header">
+                        <span><i class="fas fa-pen-nib"></i> Assinatura</span>
+                        <button type="button" class="btn-limpar-canvas" onclick="limparCanvas('canvas-tecelagem-leve')"><i class="fas fa-eraser"></i> Limpar</button>
+                    </div>
+                    <canvas id="canvas-tecelagem-leve" data-assinatura height="250" style="width:100%;display:block;cursor:crosshair;background:#fff;"></canvas>
+                </div>
+            </div>
+
+            <div class="secao-producao">
+                <h4><i class="fa-solid fa-film"></i> Tecelagem Bag</h4>
+                <textarea id="ata-tecelagem-bag" rows="8" placeholder="Observações da Tecelagem Bag..." style="width: 100%; height: 200px; border: 1px solid #ddd; border-radius: 6px; padding: 10px; font-size: 14px;"></textarea>
+                <div class="assinatura-box">
+                    <div class="assinatura-header">
+                        <span><i class="fas fa-pen-nib"></i> Assinatura</span>
+                        <button type="button" class="btn-limpar-canvas" onclick="limparCanvas('canvas-tecelagem-bag')"><i class="fas fa-eraser"></i> Limpar</button>
+                    </div>
+                    <canvas id="canvas-tecelagem-bag" data-assinatura height="250" style="width:100%;display:block;cursor:crosshair;background:#fff;"></canvas>
+                </div>
+            </div>
+
+            <div class="secao-producao">
+                <h4><i class="fas fa-print"></i> Impressão</h4>
+                <textarea id="ata-impressao" rows="8" placeholder="Observações da Impressão..." style="width: 100%; height: 200px; border: 1px solid #ddd; border-radius: 6px; padding: 10px; font-size: 14px;"></textarea>
+                <div class="assinatura-box">
+                    <div class="assinatura-header">
+                        <span><i class="fas fa-pen-nib"></i> Assinatura</span>
+                        <button type="button" class="btn-limpar-canvas" onclick="limparCanvas('canvas-impressao')"><i class="fas fa-eraser"></i> Limpar</button>
+                    </div>
+                    <canvas id="canvas-impressao" data-assinatura height="250" style="width:100%;display:block;cursor:crosshair;background:#fff;"></canvas>
+                </div>
+            </div>
+
+            <div class="secao-producao">
+                <h4><i class="fas fa-box"></i> Acabamento</h4>
+                <textarea id="ata-acabamento" rows="8" placeholder="Observações do Acabamento..." style="width: 100%; height: 200px; border: 1px solid #ddd; border-radius: 6px; padding: 10px; font-size: 14px;"></textarea>
+                <div class="assinatura-box">
+                    <div class="assinatura-header">
+                        <span><i class="fas fa-pen-nib"></i> Assinatura</span>
+                        <button type="button" class="btn-limpar-canvas" onclick="limparCanvas('canvas-acabamento')"><i class="fas fa-eraser"></i> Limpar</button>
+                    </div>
+                    <canvas id="canvas-acabamento" data-assinatura height="250" style="width:100%;display:block;cursor:crosshair;background:#fff;"></canvas>
+                </div>
+            </div>
+
+            <div class="secao-producao">
+                <h4><i class="fas fa-truck-fast"></i> Expedição</h4>
+                <textarea id="ata-expedicao" rows="8" placeholder="Observações da Expedição..." style="width: 100%; height: 200px; border: 1px solid #ddd; border-radius: 6px; padding: 10px; font-size: 14px;"></textarea>
+                <div class="assinatura-box">
+                    <div class="assinatura-header">
+                        <span><i class="fas fa-pen-nib"></i> Assinatura</span>
+                        <button type="button" class="btn-limpar-canvas" onclick="limparCanvas('canvas-expedicao')"><i class="fas fa-eraser"></i> Limpar</button>
+                    </div>
+                    <canvas id="canvas-expedicao" data-assinatura height="250" style="width:100%;display:block;cursor:crosshair;background:#fff;"></canvas>
+                </div>
+            </div>
+
+            <div class="secao-producao">
+                <h4><i class="fas fa-shield-alt"></i>Outro</h4>
+                <textarea id="ata-outro" rows="8" placeholder="Observações de Outro..." style="width: 100%; height: 200px; border: 1px solid #ddd; border-radius: 6px; padding: 10px; font-size: 14px;"></textarea>
+                <div class="assinatura-box">
+                    <div class="assinatura-header">
+                        <span><i class="fas fa-pen-nib"></i> Assinatura</span>
+                        <button type="button" class="btn-limpar-canvas" onclick="limparCanvas('canvas-outro')"><i class="fas fa-eraser"></i> Limpar</button>
+                    </div>
+                    <canvas id="canvas-outro" data-assinatura height="250" style="width:100%;display:block;cursor:crosshair;background:#fff;"></canvas>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancelar" onclick="fecharModal()">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+                <button type="submit" class="btn-salvar">
+                    <i class="fas fa-save"></i> Salvar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/ata_seguranca.js') }}"></script>
+{% endblock %}
